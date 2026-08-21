@@ -86,7 +86,7 @@ export class node {
     //Replacable functions
     initilize(parameters) {}
     update({ delta }) {}
-    draw({ daveshade }) {}
+    draw({ ds }) {}
 
     //Update and draw conditions, not meant to be set in real time.
     canUpdate = true;
