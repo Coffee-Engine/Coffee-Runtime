@@ -72,7 +72,12 @@ export function getNodeClass(id) {
 export function spawnNode(id, parent, parameters) {
     if (nodeRegistry[id]) {
         if (typeof parameters != "object") parameters = {};
-        return new (getNodeClass(id))(parent, parameters);
+
+        //Spawn the node and update listeners post initilization
+        const node = new (getNodeClass(id))(parent, parameters);
+        node._updateListeners();
+
+        return node;
     }
     return null
 }

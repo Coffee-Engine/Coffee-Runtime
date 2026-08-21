@@ -56,23 +56,29 @@ export class node {
         //Add the update function if it can be updated
         if (
             this.forceUpdate || 
-            (this.canUpdate && this.parent && !hasEventListener("update", this.update))
+            (this.canUpdate && this.parent && !hasEventListener("update", this._selfUpdate))
         )
-            addEventListener("update", this.update);
-        else if (hasEventListener("update", this.update))
-            removeEventListener("update", this.update);
+            addEventListener("update", this._selfUpdate);
+        else if (hasEventListener("update", this._selfUpdate))
+            removeEventListener("update", this._selfUpdate);
 
         //Add the draw function if it can be drawn
         if (
             this.forceDraw ||
-            (this.canDraw && this.parent && !hasEventListener("draw", this.draw))
+            (this.canDraw && this.parent && !hasEventListener("draw", this._selfDraw))
         )
-            addEventListener("draw", this.draw);
-        else if (hasEventListener("draw", this.draw))
-            removeEventListener("draw", this.draw);
+            addEventListener("draw", this._selfDraw);
+        else if (hasEventListener("draw", this._selfDraw))
+            removeEventListener("draw", this._selfDraw);
     }
 
     constructor(parent, parameters) {
+        //Prevent dis-ambiguation in listeners while making calls
+        const self = this;
+        this._selfUpdate = (event) => { self.update.call(self, event) }
+        this._selfDraw = (event) => { self.draw.call(self, event) }
+
+        //Then the initilization stuff
         this.parent = parent;
         this.initilize(parameters);
     }
@@ -82,9 +88,9 @@ export class node {
     update({ delta }) {}
     draw({ daveshade }) {}
 
+    //Update and draw conditions, not meant to be set in real time.
     canUpdate = true;
     forceUpdate = false;
-
     canDraw = false;
     forceDraw = false;
 }
