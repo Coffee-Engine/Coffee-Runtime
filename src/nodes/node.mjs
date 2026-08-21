@@ -1,4 +1,4 @@
-import { addEventListener, hasEventListener, removeEventListener, sendEvent } from "../main.mjs";
+import { addEventListener, hasEventListener, removeEventListener, sendEvent, isNode } from "../main.mjs";
 
 export class node {
     //Child management
@@ -8,7 +8,7 @@ export class node {
     get children() { return [...this.#children]; }
 
     _registerChild(child) {
-        if (!(child instanceof node)) return;
+        if (!isNode(child)) return;
 
         //Add it to our list of children.
         if (child.parent == this) {
@@ -17,7 +17,7 @@ export class node {
     }
 
     _unregisterChild(child, newParent) {
-        if (!(child instanceof node)) return;
+        if (!isNode(child)) return;
 
         //If the child is registered to us, unregister it.
         if (newParent == this) {
@@ -33,10 +33,10 @@ export class node {
     #parent = null;
     set parent(value) {
         //Unregister ourselves from the old parent
-        if (this.#parent && this.#parent instanceof node) this.#parent._unregisterChild(this, value);
+        if (this.#parent && isNode(this.#parent)) this.#parent._unregisterChild(this, value);
 
         //Make sure the new parent is a node
-        if (value instanceof node && value != this) {
+        if (isNode(value) && value != this) {
             this.#parent = value;
             this.#parent._registerChild(this);
         }
@@ -57,8 +57,8 @@ export class node {
         if (
             this.forceUpdate || 
             (this.canUpdate && this.parent && !hasEventListener("update", this._selfUpdate))
-        )
-            addEventListener("update", this._selfUpdate);
+        ) addEventListener("update", this._selfUpdate);
+        //Remove it otherwise
         else if (hasEventListener("update", this._selfUpdate))
             removeEventListener("update", this._selfUpdate);
 
@@ -66,8 +66,8 @@ export class node {
         if (
             this.forceDraw ||
             (this.canDraw && this.parent && !hasEventListener("draw", this._selfDraw))
-        )
-            addEventListener("draw", this._selfDraw);
+        ) addEventListener("draw", this._selfDraw);
+        //Remove it otherwise
         else if (hasEventListener("draw", this._selfDraw))
             removeEventListener("draw", this._selfDraw);
     }

@@ -52,8 +52,10 @@ export function sendEvent(event, data) {
 const nodeRegistry = {};
 
 //Node registering
+export function isNode(object) { return object instanceof node; }
+
 export function registerNode(id, nodeClass) {
-    if (typeof id == "string" || !(nodeClass.prototype instanceof node))
+    if (typeof id == "string" || !isNode(nodeClass.prototype))
         nodeRegistry[id] = nodeClass;
 }
 
