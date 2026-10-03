@@ -1,4 +1,4 @@
-export class inputManager {
+export class InputManager {
     //Initilize input holders
     keyboard = { clicked: {}, held: {} };
     mouse = { clicked: {}, held: {}, x: 0, y: 0, deltaX: 0, deltaY:0, wheelX: 0, wheelY: 0};

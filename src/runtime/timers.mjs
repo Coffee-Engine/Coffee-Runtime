@@ -1,4 +1,4 @@
-export class timer {
+export class Timer {
     #start = Date.now();
     #end = Date.now();
     #length = 0;

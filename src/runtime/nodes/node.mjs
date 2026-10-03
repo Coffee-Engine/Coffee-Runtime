@@ -1,6 +1,6 @@
 import { addEventListener, hasEventListener, removeEventListener, sendEvent, isNode } from "../main.mjs";
 
-export class node {
+export class Node {
     //Child management
     #children = [];
 
