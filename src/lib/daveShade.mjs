@@ -27,7 +27,7 @@
 const DaveShade = {
     MODULES: [],
     INDICE_IDENTIFIER: "__INDICIES__",
-    VERSION: "3.2.1",
+    VERSION: "3.3.1",
 };
 
 //Just some small helpers for custom types
@@ -61,7 +61,7 @@ DaveShade.existsAndIs = (obj, declaration) => { return declaration && obj instan
 
 //Module Creation
 // prettier-ignore
-DaveShade.module = class {
+DaveShade.Module = class {
     COMPILE_STATUS = {
         SUCCESS: 1,
         FAILURE: 0
@@ -212,7 +212,7 @@ DaveShade.module = class {
 };
 
 //Define data holding classes
-DaveShade.shader = class {
+DaveShade.Shader = class {
     VERTEX = {};
     FRAGMENT = {};
     PROGRAM = null;
@@ -262,7 +262,7 @@ DaveShade.shader = class {
         this.PARENT_MODULE.USING_INDICES = false;
 
         //Just in-case
-        if (!(BUFFER_OBJECT instanceof DaveShade.attributeSet)) {
+        if (!(BUFFER_OBJECT instanceof DaveShade.AttributeSet)) {
             this.setBufferRaw(BUFFER_OBJECT);
             return;
         }
@@ -294,7 +294,7 @@ DaveShade.shader = class {
     }
 };
 
-DaveShade.attributeSet = class {
+DaveShade.AttributeSet = class {
     //Simple one-liner.
     ATTRIBUTES = {};
     KEYS = [];
@@ -304,7 +304,7 @@ DaveShade.attributeSet = class {
     setData(NEW_DATA) { this.PARENT_MODULE.modifyAttributeSet(this, NEW_DATA); }
 };
 
-DaveShade.framebuffer = class {
+DaveShade.Framebuffer = class {
     ATTACHMENTS = [];
     DRAW_BUFFERS = [];
 
@@ -330,7 +330,7 @@ DaveShade.framebuffer = class {
 };
 
 //Texture class, with compatibility things
-DaveShade.texture = class {
+DaveShade.Texture = class {
     TEXTURE = null;
     get texture() { return this.TEXTURE; }
     get _UNIFORM_VALUE_() { return this.TEXTURE; }
@@ -361,7 +361,7 @@ DaveShade.texture = class {
 };
 
 //Now for the base webGL module
-DaveShade.webGLModule = class extends DaveShade.module {
+DaveShade.WebGLModule = class extends DaveShade.Module {
     GL_VERSION = 2;
     IN_CANVAS = true;
 
@@ -533,7 +533,7 @@ DaveShade.webGLModule = class extends DaveShade.module {
         }
 
         //Create our shader and add it to the list
-        const createdShader = new DaveShade.shader();
+        const createdShader = new DaveShade.Shader();
 
         //* Compile the vertex shader
         createdShader.VERTEX.shader = this.GL.createShader(this.GL.VERTEX_SHADER);
@@ -618,6 +618,8 @@ DaveShade.webGLModule = class extends DaveShade.module {
 
         //Check uniform info and set appropriately
         const uniformInfo = SHADER.UNIFORMS[UNIFORM];
+        if (!uniformInfo) return;
+
         const isArray = Array.isArray(uniformInfo);
         if (isArray && Array.isArray(VALUE)) {
             if (!NO_SET_PROGRAM) this.useProgram(SHADER.PROGRAM);
@@ -706,7 +708,7 @@ DaveShade.webGLModule = class extends DaveShade.module {
 
     createFramebuffer(WIDTH, HEIGHT, ATTACHMENTS) {
         //Create and bind the framebuffer
-        const framebuffer = new DaveShade.framebuffer(this.GL.createFramebuffer());
+        const framebuffer = new DaveShade.Framebuffer(this.GL.createFramebuffer());
         this.GL.bindFramebuffer(this.GL.FRAMEBUFFER, framebuffer.FBO);
 
         //Set some wanted values
@@ -820,7 +822,7 @@ DaveShade.webGLModule = class extends DaveShade.module {
         }
 
         //Create our texture object
-        const returnedTextureOBJ = new DaveShade.texture();
+        const returnedTextureOBJ = new DaveShade.Texture();
 
         //Settings
         returnedTextureOBJ.TYPE = "TEXTURE2D";
@@ -864,7 +866,7 @@ DaveShade.webGLModule = class extends DaveShade.module {
         this.GL.texParameteri(this.GL.TEXTURE_CUBE_MAP, this.GL.TEXTURE_MIN_FILTER, this.GL.LINEAR);
 
         //Create our texture object
-        const returnedTextureOBJ = new DaveShade.texture();
+        const returnedTextureOBJ = new DaveShade.Texture();
 
         //Settings
         returnedTextureOBJ.TYPE = "CUBEMAP";
@@ -903,7 +905,7 @@ DaveShade.webGLModule = class extends DaveShade.module {
         this.GL.texParameteri(this.GL.TEXTURE_3D, this.GL.TEXTURE_MIN_FILTER, this.GL.LINEAR);
 
         //Create our texture object
-        const returnedTextureOBJ = new DaveShade.texture();
+        const returnedTextureOBJ = new DaveShade.Texture();
 
         //Settings
         returnedTextureOBJ.TYPE = "TEXTURE3D";
@@ -974,11 +976,14 @@ DaveShade.webGLModule = class extends DaveShade.module {
         }
 
         //Create the attribute set
-        const returned = new DaveShade.attributeSet();
+        const returned = new DaveShade.AttributeSet();
         returned.PARENT_MODULE = this;
 
         //Loop through the keys converting each one
         for (const key in ATTRIBUTE_JSON) {
+            //Make sure we have some form of object, EG, Array, Float32Array, or another
+            if (typeof ATTRIBUTE_JSON[key] != "object") continue;
+
             returned.ATTRIBUTES[key] = this.createBufferData(ATTRIBUTE_JSON[key], key == DaveShade.INDICE_IDENTIFIER);
             returned.KEYS.push(key);
         }
@@ -988,7 +993,7 @@ DaveShade.webGLModule = class extends DaveShade.module {
     }
 
     modifyAttributeSet(ATTRIBUTE_SET, NEW_DATA) {
-        if (!(ATTRIBUTE_SET instanceof DaveShade.attributeSet)) {
+        if (!(ATTRIBUTE_SET instanceof DaveShade.AttributeSet)) {
             console.error("Tried to dispose of an object that wasn't an attribute set through \"disposeAttributeSet\".");
             return;
         }
@@ -999,7 +1004,7 @@ DaveShade.webGLModule = class extends DaveShade.module {
     }
 
     disposeAttributeSet(ATTRIBUTE_SET) {
-        if (!(ATTRIBUTE_SET instanceof DaveShade.attributeSet)) {
+        if (!(ATTRIBUTE_SET instanceof DaveShade.AttributeSet)) {
             console.error("Tried to dispose of an object that wasn't an attribute set through \"disposeAttributeSet\".");
             return;
         }
@@ -1399,7 +1404,7 @@ DaveShade.webGLModule = class extends DaveShade.module {
     }
 };
 
-DaveShade.MODULES.push(DaveShade.webGLModule);
+DaveShade.MODULES.push(DaveShade.WebGLModule);
 
 //Finally we are back where we started.
 DaveShade.createInstance = (CANVAS, SETTINGS, WANTED_MODULE) => {
@@ -1477,7 +1482,7 @@ DaveShade.findFunctionInGLSL = (glsl, func, type) => {
 };
 
 //--\\  ../dist/extras/vector2.js  //--\\
-DaveShade.vector2 = class {
+DaveShade.Vector2 = class {
     //Private values
     #x = 0; #y = 0;
 
@@ -1496,12 +1501,12 @@ DaveShade.vector2 = class {
         this.y = (y === undefined) ? this.x : DaveShade.cleanNumber(y);
     }
 
-    duplicate() { return new DaveShade.vector2(this.x, this.y); }
+    duplicate() { return new DaveShade.Vector2(this.x, this.y); }
 
     //Basic arithmatic
     add(x, y) {
         //If we are adding by a vector
-        if (x instanceof DaveShade.vector2) {
+        if (x instanceof DaveShade.Vector2) {
             const returned = this.duplicate();
 
             returned.x += x.x;
@@ -1511,12 +1516,12 @@ DaveShade.vector2 = class {
         }
         
         //If we aren't a vector 3, turn into one.
-        return this.add(new DaveShade.vector2(x, y));
+        return this.add(new DaveShade.Vector2(x, y));
     }
 
     subtract(x, y) {
         //If we are subtracting by a vector
-        if (x instanceof DaveShade.vector2) {
+        if (x instanceof DaveShade.Vector2) {
             const returned = this.duplicate();
 
             returned.x -= x.x;
@@ -1526,12 +1531,12 @@ DaveShade.vector2 = class {
         }
         
         //If we aren't a vector 3, turn into one.
-        return this.subtract(new DaveShade.vector2(x, y));
+        return this.subtract(new DaveShade.Vector2(x, y));
     }
 
     multiply(x, y) {
         //If we are multiplying by a vector
-        if (x instanceof DaveShade.vector2) {
+        if (x instanceof DaveShade.Vector2) {
             const returned = this.duplicate();
 
             returned.x *= x.x;
@@ -1541,12 +1546,12 @@ DaveShade.vector2 = class {
         }
 
         //If we aren't a vector 3, turn into one.
-        return this.multiply(new DaveShade.vector2(x, y));
+        return this.multiply(new DaveShade.Vector2(x, y));
     }
 
     divide(x, y) {
         //If we are dividing by a vector
-        if (x instanceof DaveShade.vector2) {
+        if (x instanceof DaveShade.Vector2) {
             const returned = this.duplicate();
 
             returned.x /= x.x;
@@ -1556,12 +1561,12 @@ DaveShade.vector2 = class {
         }
         
         //If we aren't a vector 3, turn into one.
-        return this.divide(new DaveShade.vector2(x, y));
+        return this.divide(new DaveShade.Vector2(x, y));
     }
 
     exponent(x, y) {
         //If we are exponentiating by a vector
-        if (x instanceof DaveShade.vector2) {
+        if (x instanceof DaveShade.Vector2) {
             const returned = this.duplicate();
 
             returned.x = Math.pow(returned.x, x.x);
@@ -1571,7 +1576,7 @@ DaveShade.vector2 = class {
         }
         
         //If we aren't a vector 3, turn into one.
-        return this.exponent(new DaveShade.vector2(x, y));
+        return this.exponent(new DaveShade.Vector2(x, y));
     }
 
     //Also add some shortcuts
@@ -1582,17 +1587,17 @@ DaveShade.vector2 = class {
 
     //comparisons, with a shorthand
     equals(x, y) {
-        if (x instanceof DaveShade.vector2) return x == this.x && y == this.y;
-        return this.equals(new DaveShade.vector2(x, y));
+        if (x instanceof DaveShade.Vector2) return x == this.x && y == this.y;
+        return this.equals(new DaveShade.Vector2(x, y));
     }
 
     dot(x, y) {
-        if (x instanceof DaveShade.vector2) {
+        if (x instanceof DaveShade.Vector2) {
             const m = this.mul(x);
             return m.x + m.y;
         }
 
-        return this.dot(new DaveShade.vector2(x, y));
+        return this.dot(new DaveShade.Vector2(x, y));
     }
 
     eql(x, y) { return this.equals(x, y); }
@@ -1604,11 +1609,11 @@ DaveShade.vector2 = class {
     get normalized() { return this.div(this.length); }
 
     //Stranger transformations
-    flip() { return new DaveShade.vector2(-this.x, -this.y); }
-    parallel() { return new DaveShade.vector2(this.y, -this.x); }
+    flip() { return new DaveShade.Vector2(-this.x, -this.y); }
+    parallel() { return new DaveShade.Vector2(this.y, -this.x); }
 
     rotate(a) {
-        return new DaveShade.vector2(
+        return new DaveShade.Vector2(
             this.y * Math.sin(a) + this.x * Math.cos(a),
             this.y * Math.cos(a) - this.x * Math.sin(a)
         )
@@ -1616,16 +1621,16 @@ DaveShade.vector2 = class {
 }
 
 //Some basic vectors and directions
-DaveShade.vector2.zero = () => { return new DaveShade.vector2(0); }
-DaveShade.vector2.one = () => { return new DaveShade.vector2(1); }
+DaveShade.Vector2.zero = () => { return new DaveShade.Vector2(0); }
+DaveShade.Vector2.one = () => { return new DaveShade.Vector2(1); }
 
-DaveShade.vector2.right = () => { return new DaveShade.vector2(1, 0); }
-DaveShade.vector2.left = () => { return new DaveShade.vector2(-1, 0); }
+DaveShade.Vector2.right = () => { return new DaveShade.Vector2(1, 0); }
+DaveShade.Vector2.left = () => { return new DaveShade.Vector2(-1, 0); }
 
-DaveShade.vector2.up = () => { return new DaveShade.vector2(0, 1); }
-DaveShade.vector2.down = () => { return new DaveShade.vector2(0, -1); }
+DaveShade.Vector2.up = () => { return new DaveShade.Vector2(0, 1); }
+DaveShade.Vector2.down = () => { return new DaveShade.Vector2(0, -1); }
 //--\\  ../dist/extras/vector3.js  //--\\
-DaveShade.vector3 = class {
+DaveShade.Vector3 = class {
     //Private values
     #x = 0; #y = 0; #z = 0;
 
@@ -1652,12 +1657,12 @@ DaveShade.vector3 = class {
         }
     }
 
-    duplicate() { return new DaveShade.vector3(this.x, this.y, this.z); }
+    duplicate() { return new DaveShade.Vector3(this.x, this.y, this.z); }
 
     //Basic arithmatic
     add(x, y, z) {
         //If we are adding by a vector
-        if (x instanceof DaveShade.vector3) {
+        if (x instanceof DaveShade.Vector3) {
             const returned = this.duplicate();
 
             returned.x += x.x;
@@ -1668,12 +1673,12 @@ DaveShade.vector3 = class {
         }
         
         //If we aren't a vector 3, turn into one.
-        return this.add(new DaveShade.vector3(x, y, z));
+        return this.add(new DaveShade.Vector3(x, y, z));
     }
 
     subtract(x, y, z) {
         //If we are subtracting by a vector
-        if (x instanceof DaveShade.vector3) {
+        if (x instanceof DaveShade.Vector3) {
             const returned = this.duplicate();
 
             returned.x -= x.x;
@@ -1684,12 +1689,12 @@ DaveShade.vector3 = class {
         }
         
         //If we aren't a vector 3, turn into one.
-        return this.subtract(new DaveShade.vector3(x, y, z));
+        return this.subtract(new DaveShade.Vector3(x, y, z));
     }
 
     multiply(x, y, z) {
         //If we are multiplying by a vector
-        if (x instanceof DaveShade.vector3) {
+        if (x instanceof DaveShade.Vector3) {
             const returned = this.duplicate();
 
             returned.x *= x.x;
@@ -1700,12 +1705,12 @@ DaveShade.vector3 = class {
         }
 
         //If we aren't a vector 3, turn into one.
-        return this.multiply(new DaveShade.vector3(x, y, z));
+        return this.multiply(new DaveShade.Vector3(x, y, z));
     }
 
     divide(x, y, z) {
         //If we are dividing by a vector
-        if (x instanceof DaveShade.vector3) {
+        if (x instanceof DaveShade.Vector3) {
             const returned = this.duplicate();
 
             returned.x /= x.x;
@@ -1716,12 +1721,12 @@ DaveShade.vector3 = class {
         }
         
         //If we aren't a vector 3, turn into one.
-        return this.divide(new DaveShade.vector3(x, y, z));
+        return this.divide(new DaveShade.Vector3(x, y, z));
     }
 
     exponent(x, y, z) {
         //If we are exponentiating by a vector
-        if (x instanceof DaveShade.vector3) {
+        if (x instanceof DaveShade.Vector3) {
             const returned = this.duplicate();
 
             returned.x = Math.pow(returned.x, x.x);
@@ -1732,7 +1737,7 @@ DaveShade.vector3 = class {
         }
         
         //If we aren't a vector 3, turn into one.
-        return this.exponent(new DaveShade.vector3(x, y, z));
+        return this.exponent(new DaveShade.Vector3(x, y, z));
     }
 
     //Also add some shortcuts
@@ -1743,17 +1748,17 @@ DaveShade.vector3 = class {
 
     //comparisons, with a shorthand
     equals(x, y, z) {
-        if (x instanceof DaveShade.vector3) return x == this.x && y == this.y && z == this.z;
-        return this.equals(new DaveShade.vector3(x, y, z));
+        if (x instanceof DaveShade.Vector3) return x == this.x && y == this.y && z == this.z;
+        return this.equals(new DaveShade.Vector3(x, y, z));
     }
 
     dot(x, y, z) {
-        if (x instanceof DaveShade.vector3) {
+        if (x instanceof DaveShade.Vector3) {
             const m = this.mul(x);
             return m.x + m.y + m.z;
         }
 
-        return this.dot(new DaveShade.vector3(x, y, z));
+        return this.dot(new DaveShade.Vector3(x, y, z));
     }
 
     eql(x, y, z) { return this.equals(x, y, z); }
@@ -1765,23 +1770,23 @@ DaveShade.vector3 = class {
     get normalized() { return this.div(this.length); }
 
     //Stranger transformations
-    flip() { return new DaveShade.vector3(-this.x, -this.y, -this.z); }
+    flip() { return new DaveShade.Vector3(-this.x, -this.y, -this.z); }
     
     cross(x, y, z) {
         //If we are a vector, start.
-        if (x instanceof DaveShade.vector3) return new DaveShade.vector3(
+        if (x instanceof DaveShade.Vector3) return new DaveShade.Vector3(
             this.y * x.z - this.z * x.y,
             this.z * x.x - this.x * x.z,
             this.x * x.y - this.y * x.x
         );
 
         //Otherwise, convert
-        return this.cross(new DaveShade.vector3(x, y, z));
+        return this.cross(new DaveShade.Vector3(x, y, z));
     }
 
     //Simple rotations, since we may want to rotate a vector 3
     rotateX(a) {
-        return new DaveShade.vector3(
+        return new DaveShade.Vector3(
             this.x,
             this.z * Math.sin(a) + this.y * Math.cos(a),
             this.z * Math.cos(a) - this.y * Math.sin(a)
@@ -1789,7 +1794,7 @@ DaveShade.vector3 = class {
     }
 
     rotateY(a) {
-        return new DaveShade.vector3(
+        return new DaveShade.Vector3(
             this.z * Math.sin(a) + this.x * Math.cos(a),
             this.y,
             this.z * Math.cos(a) - this.x * Math.sin(a)
@@ -1797,7 +1802,7 @@ DaveShade.vector3 = class {
     }
 
     rotateZ(a) {
-        return new DaveShade.vector3(
+        return new DaveShade.Vector3(
             this.y * Math.sin(a) + this.x * Math.cos(a),
             this.y * Math.cos(a) - this.x * Math.sin(a),
             this.z
@@ -1806,19 +1811,19 @@ DaveShade.vector3 = class {
 }
 
 //Some basic vectors and directions
-DaveShade.vector3.zero = () => { return new DaveShade.vector3(0); }
-DaveShade.vector3.one = () => { return new DaveShade.vector3(1); }
+DaveShade.Vector3.zero = () => { return new DaveShade.Vector3(0); }
+DaveShade.Vector3.one = () => { return new DaveShade.Vector3(1); }
 
-DaveShade.vector3.right = () => { return new DaveShade.vector3(1, 0, 0); }
-DaveShade.vector3.left = () => { return new DaveShade.vector3(-1, 0, 0); }
+DaveShade.Vector3.right = () => { return new DaveShade.Vector3(1, 0, 0); }
+DaveShade.Vector3.left = () => { return new DaveShade.Vector3(-1, 0, 0); }
 
-DaveShade.vector3.up = () => { return new DaveShade.vector3(0, 1, 0); }
-DaveShade.vector3.down = () => { return new DaveShade.vector3(0, -1, 0); }
+DaveShade.Vector3.up = () => { return new DaveShade.Vector3(0, 1, 0); }
+DaveShade.Vector3.down = () => { return new DaveShade.Vector3(0, -1, 0); }
 
-DaveShade.vector3.forward = () => { return new DaveShade.vector3(0, 0, 1); }
-DaveShade.vector3.backward = () => { return new DaveShade.vector3(0, 0, -1); }
+DaveShade.Vector3.forward = () => { return new DaveShade.Vector3(0, 0, 1); }
+DaveShade.Vector3.backward = () => { return new DaveShade.Vector3(0, 0, -1); }
 //--\\  ../dist/extras/vector4.js  //--\\
-DaveShade.vector4 = class {
+DaveShade.Vector4 = class {
     //Private values
     #x = 0; #y = 0; #z = 0; #w = 0;
 
@@ -1848,12 +1853,12 @@ DaveShade.vector4 = class {
         }
     }
 
-    duplicate() { return new DaveShade.vector4(this.x, this.y, this.z, this.w); }
+    duplicate() { return new DaveShade.Vector4(this.x, this.y, this.z, this.w); }
 
     //Basic arithmatic
     add(x, y, z, w) {
         //If we are adding by a vector
-        if (x instanceof DaveShade.vector4) {
+        if (x instanceof DaveShade.Vector4) {
             const returned = this.duplicate();
 
             returned.x += x.x;
@@ -1865,12 +1870,12 @@ DaveShade.vector4 = class {
         }
         
         //If we aren't a vector 3, turn into one.
-        return this.add(new DaveShade.vector4(x, y, z, w));
+        return this.add(new DaveShade.Vector4(x, y, z, w));
     }
 
     subtract(x, y, z, w) {
         //If we are subtracting by a vector
-        if (x instanceof DaveShade.vector4) {
+        if (x instanceof DaveShade.Vector4) {
             const returned = this.duplicate();
 
             returned.x -= x.x;
@@ -1882,12 +1887,12 @@ DaveShade.vector4 = class {
         }
         
         //If we aren't a vector 3, turn into one.
-        return this.subtract(new DaveShade.vector4(x, y, z, w));
+        return this.subtract(new DaveShade.Vector4(x, y, z, w));
     }
 
     multiply(x, y, z, w) {
         //If we are multiplying by a vector
-        if (x instanceof DaveShade.vector4) {
+        if (x instanceof DaveShade.Vector4) {
             const returned = this.duplicate();
 
             returned.x *= x.x;
@@ -1899,12 +1904,12 @@ DaveShade.vector4 = class {
         }
 
         //If we aren't a vector 3, turn into one.
-        return this.multiply(new DaveShade.vector4(x, y, z, w));
+        return this.multiply(new DaveShade.Vector4(x, y, z, w));
     }
 
     divide(x, y, z, w) {
         //If we are dividing by a vector
-        if (x instanceof DaveShade.vector4) {
+        if (x instanceof DaveShade.Vector4) {
             const returned = this.duplicate();
 
             returned.x /= x.x;
@@ -1916,12 +1921,12 @@ DaveShade.vector4 = class {
         }
         
         //If we aren't a vector 3, turn into one.
-        return this.divide(new DaveShade.vector4(x, y, z, w));
+        return this.divide(new DaveShade.Vector4(x, y, z, w));
     }
 
     exponent(x, y, z, w) {
         //If we are exponentiating by a vector
-        if (x instanceof DaveShade.vector4) {
+        if (x instanceof DaveShade.Vector4) {
             const returned = this.duplicate();
 
             returned.x = Math.pow(returned.x, x.x);
@@ -1933,7 +1938,7 @@ DaveShade.vector4 = class {
         }
         
         //If we aren't a vector 3, turn into one.
-        return this.exponent(new DaveShade.vector4(x, y, z, w));
+        return this.exponent(new DaveShade.Vector4(x, y, z, w));
     }
 
     //Also add some shortcuts
@@ -1944,17 +1949,17 @@ DaveShade.vector4 = class {
 
     //comparisons, with a shorthand
     equals(x, y, z, w) {
-        if (x instanceof DaveShade.vector4) return x == this.x && y == this.y && z == this.z && w == this.w;
-        return this.equals(new DaveShade.vector4(x, y, z, w));
+        if (x instanceof DaveShade.Vector4) return x == this.x && y == this.y && z == this.z && w == this.w;
+        return this.equals(new DaveShade.Vector4(x, y, z, w));
     }
 
     dot(x, y, z, w) {
-        if (x instanceof DaveShade.vector4) {
+        if (x instanceof DaveShade.Vector4) {
             const m = this.mul(x);
             return m.x + m.y + m.z + m.w;
         }
 
-        return this.dot(new DaveShade.vector4(x, y, z, w));
+        return this.dot(new DaveShade.Vector4(x, y, z, w));
     }
 
     eql(x, y, z, w) { return this.equals(x, y, z, w); }
@@ -1966,26 +1971,26 @@ DaveShade.vector4 = class {
     get normalized() { return this.div(this.length); }
 
     //Stranger transformation
-    flip() { return new DaveShade.vector4(-this.x, -this.y, -this.z, -this.w); }
+    flip() { return new DaveShade.Vector4(-this.x, -this.y, -this.z, -this.w); }
 }
 
 //Some basic vectors and directions
-DaveShade.vector4.zero = () => { return new DaveShade.vector4(0); }
-DaveShade.vector4.one = () => { return new DaveShade.vector4(1); }
+DaveShade.Vector4.zero = () => { return new DaveShade.Vector4(0); }
+DaveShade.Vector4.one = () => { return new DaveShade.Vector4(1); }
 
-DaveShade.vector4.right = () => { return new DaveShade.vector4(1, 0, 0, 0); }
-DaveShade.vector4.left = () => { return new DaveShade.vector4(-1, 0, 0, 0); }
+DaveShade.Vector4.right = () => { return new DaveShade.Vector4(1, 0, 0, 0); }
+DaveShade.Vector4.left = () => { return new DaveShade.Vector4(-1, 0, 0, 0); }
 
-DaveShade.vector4.up = () => { return new DaveShade.vector4(0, 1, 0, 0); }
-DaveShade.vector4.down = () => { return new DaveShade.vector4(0, -1, 0, 0); }
+DaveShade.Vector4.up = () => { return new DaveShade.Vector4(0, 1, 0, 0); }
+DaveShade.Vector4.down = () => { return new DaveShade.Vector4(0, -1, 0, 0); }
 
-DaveShade.vector4.forward = () => { return new DaveShade.vector4(0, 0, 1, 0); }
-DaveShade.vector4.backward = () => { return new DaveShade.vector4(0, 0, -1, 0); }
+DaveShade.Vector4.forward = () => { return new DaveShade.Vector4(0, 0, 1, 0); }
+DaveShade.Vector4.backward = () => { return new DaveShade.Vector4(0, 0, -1, 0); }
 
-DaveShade.vector4.ana = () => { return new DaveShade.vector4(0, 0, 0, 1); }
-DaveShade.vector4.kata = () => { return new DaveShade.vector4(0, 0, 0, -1); }
+DaveShade.Vector4.ana = () => { return new DaveShade.Vector4(0, 0, 0, 1); }
+DaveShade.Vector4.kata = () => { return new DaveShade.Vector4(0, 0, 0, -1); }
 //--\\  ../dist/extras/matrix3.js  //--\\
-DaveShade.matrix3 = class {
+DaveShade.Matrix3 = class {
     //Private stored values
     #xx = 0; #xy = 0; #xz = 0;
     #yx = 0; #yy = 0; #yz = 0;
@@ -2012,7 +2017,7 @@ DaveShade.matrix3 = class {
     }
 
     duplicate() {
-        return new DaveShade.matrix3(
+        return new DaveShade.Matrix3(
             this.xx, this.xy, this.xz,
             this.yx, this.yy, this.yz,
             this.zx, this.zy, this.zz
@@ -2022,7 +2027,7 @@ DaveShade.matrix3 = class {
     //Simple math
     multiply(multiplicator) {
         const resultor = this.duplicate();
-        if (multiplicator instanceof DaveShade.matrix3) {
+        if (multiplicator instanceof DaveShade.Matrix3) {
             resultor.xx = this.xx * multiplicator.xx + this.xy * multiplicator.yx + this.xz * multiplicator.zx;
             resultor.xy = this.xx * multiplicator.xy + this.xy * multiplicator.yy + this.xz * multiplicator.zy;
             resultor.xz = this.xx * multiplicator.xz + this.xy * multiplicator.yz + this.xz * multiplicator.zz;
@@ -2041,10 +2046,10 @@ DaveShade.matrix3 = class {
 
     multiplyVector(x, y, z) {
         //If we are a vector, correct our course.
-        if (DaveShade.existsAndIs(x, DaveShade.vector3))
-            return new DaveShade.vector3(...this.multiplyVector(x.x, x.y, x.z));
-        else if (DaveShade.existsAndIs(x, DaveShade.vector2))
-            return new DaveShade.vector2(...this.multiplyVector(x.x, x.y, 1));
+        if (DaveShade.existsAndIs(x, DaveShade.Vector3))
+            return new DaveShade.Vector3(...this.multiplyVector(x.x, x.y, x.z));
+        else if (DaveShade.existsAndIs(x, DaveShade.Vector2))
+            return new DaveShade.Vector2(...this.multiplyVector(x.x, x.y, 1));
 
         if (typeof z != "number") z = 1;
 
@@ -2057,7 +2062,7 @@ DaveShade.matrix3 = class {
 
     //Simple transformations
     translate(x, y) {
-        return this.multiply(new DaveShade.matrix3(
+        return this.multiply(new DaveShade.Matrix3(
             1, 0, x,
             0, 1, y,
             0, 0, 1
@@ -2065,7 +2070,7 @@ DaveShade.matrix3 = class {
     }
 
     rotate(angle) {
-        return this.multiply(new DaveShade.matrix3(
+        return this.multiply(new DaveShade.Matrix3(
             Math.cos(angle), Math.sin(angle), 0,
             -Math.sin(angle), Math.cos(angle), 0,
             0, 0, 1
@@ -2073,7 +2078,7 @@ DaveShade.matrix3 = class {
     }
 
     scale(x, y) {
-        return this.multiply(new DaveShade.matrix3(
+        return this.multiply(new DaveShade.Matrix3(
             x, 0, 0,
             0, y, 0,
             0, 0, 1
@@ -2114,7 +2119,7 @@ DaveShade.matrix3 = class {
         
         //Get the inverse determinant and transpose.
         const inv = 1 / this.determinant;
-        return new DaveShade.matrix3(
+        return new DaveShade.Matrix3(
             inv * mxx, inv * mxy, inv * mxz,
             inv * myx, inv * myy, inv * myz,
             inv * mzx, inv * mzy, inv * mzz
@@ -2130,7 +2135,7 @@ DaveShade.matrix3 = class {
     }
 
     get translation() {
-        if (DaveShade.vector2) return new DaveShade.vector2(this.xz, this.yz);
+        if (DaveShade.Vector2) return new DaveShade.Vector2(this.xz, this.yz);
         return [ this.xz, this.yz ];
     }
 
@@ -2143,21 +2148,21 @@ DaveShade.matrix3 = class {
         const calculated = [ Math.sqrt(xx * xx + xy * xy), Math.sqrt(yx * yx + yy * yy) ];
 
         //Return in the best form
-        if (DaveShade.vector2) return new DaveShade.vector2(...calculated);
+        if (DaveShade.Vector2) return new DaveShade.Vector2(...calculated);
         return calculated;
     }
 }
 
 // Just a simple identity matrix
-DaveShade.matrix3.identity = () => {
-    return new DaveShade.matrix3(
+DaveShade.Matrix3.identity = () => {
+    return new DaveShade.Matrix3(
         1, 0, 0,
         0, 1, 0,
         0, 0, 1
     );
 }
 //--\\  ../dist/extras/matrix4.js  //--\\
-DaveShade.matrix4 = class {
+DaveShade.Matrix4 = class {
     //Private stored values
     #xx = 0; #xy = 0; #xz = 0; #xw = 0;
     #yx = 0; #yy = 0; #yz = 0; #yw = 0;
@@ -2194,7 +2199,7 @@ DaveShade.matrix4 = class {
     }
 
     duplicate() {
-        return new DaveShade.matrix4(
+        return new DaveShade.Matrix4(
             this.xx, this.xy, this.xz, this.xw,
             this.yx, this.yy, this.yz, this.yw,
             this.zx, this.zy, this.zz, this.zw,
@@ -2207,7 +2212,7 @@ DaveShade.matrix4 = class {
         //Otherwise, multiply normally
         const resultor = this.duplicate();
 
-        if (multiplicator instanceof DaveShade.matrix4) {
+        if (multiplicator instanceof DaveShade.Matrix4) {
             resultor.xx = this.xx * multiplicator.xx + this.xy * multiplicator.yx + this.xz * multiplicator.zx + this.xw * multiplicator.wx;
             resultor.xy = this.xx * multiplicator.xy + this.xy * multiplicator.yy + this.xz * multiplicator.zy + this.xw * multiplicator.wy;
             resultor.xz = this.xx * multiplicator.xz + this.xy * multiplicator.yz + this.xz * multiplicator.zz + this.xw * multiplicator.wz;
@@ -2234,10 +2239,10 @@ DaveShade.matrix4 = class {
 
     multiplyVector(x, y, z, w) {
         //If we are a vector, correct our course.
-        if (DaveShade.existsAndIs(x, DaveShade.vector4)) 
-            return new DaveShade.vector4(...this.multiplyVector(x.x, x.y, x.z, x.w));
-        else if (DaveShade.existsAndIs(x, DaveShade.vector3))
-            return new DaveShade.vector3(...this.multiplyVector(x.x, x.y, x.z, 1));
+        if (DaveShade.existsAndIs(x, DaveShade.Vector4)) 
+            return new DaveShade.Vector4(...this.multiplyVector(x.x, x.y, x.z, x.w));
+        else if (DaveShade.existsAndIs(x, DaveShade.Vector3))
+            return new DaveShade.Vector3(...this.multiplyVector(x.x, x.y, x.z, 1));
 
         else if (typeof w != "number") w = 1;
 
@@ -2251,7 +2256,7 @@ DaveShade.matrix4 = class {
 
     //Simple transformations
     translate(x, y, z) {
-        return this.multiply(new DaveShade.matrix4(
+        return this.multiply(new DaveShade.Matrix4(
             1, 0, 0, x,
             0, 1, 0, y,
             0, 0, 1, z,
@@ -2260,7 +2265,7 @@ DaveShade.matrix4 = class {
     }
 
     scale(x, y, z) {
-        return this.multiply(new DaveShade.matrix4(
+        return this.multiply(new DaveShade.Matrix4(
             x, 0, 0, 0,
             0, y, 0, 0,
             0, 0, z, 0,
@@ -2270,7 +2275,7 @@ DaveShade.matrix4 = class {
 
     //Rotations
     rotateX(angle) {
-        return this.multiply(new DaveShade.matrix4(
+        return this.multiply(new DaveShade.Matrix4(
             1, 0, 0, 0,
             0, Math.cos(angle), Math.sin(angle), 0,
             0, -Math.sin(angle), Math.cos(angle), 0,
@@ -2279,7 +2284,7 @@ DaveShade.matrix4 = class {
     }
 
     rotateY(angle) {
-        return this.multiply(new DaveShade.matrix4(
+        return this.multiply(new DaveShade.Matrix4(
             Math.cos(angle), 0, Math.sin(angle), 0,
             0, 1, 0, 0,
             -Math.sin(angle), 0, Math.cos(angle), 0,
@@ -2288,7 +2293,7 @@ DaveShade.matrix4 = class {
     }
 
     rotateZ(angle) {
-        return this.multiply(new DaveShade.matrix4(
+        return this.multiply(new DaveShade.Matrix4(
             Math.cos(angle), Math.sin(angle), 0, 0,
             -Math.sin(angle), Math.cos(angle), 0, 0,
             0, 0, 1, 0,
@@ -2310,7 +2315,7 @@ DaveShade.matrix4 = class {
         var yy = y * x2; let yz = y * y2; let zz = z * x2;
         var wx = w * x2; let wy = w * y2; let wz = w * x2;
 
-        return this.multiply(new DaveShade.matrix4(
+        return this.multiply(new DaveShade.Matrix4(
             1 - (yy + zz), xy + wz, xz - wy, 0,
             xy - wz, 1 - (xx + zz), yz + wx, 0,
             xz + wy, yz - wx, 1 - (xx + yy), 0,
@@ -2459,7 +2464,7 @@ DaveShade.matrix4 = class {
         //Get the inverse of the determinant
         const inv = 1 / (this.xx * xx - this.xy * yx + this.xz * zx - this.xw * wx);
 
-        return new DaveShade.matrix4(
+        return new DaveShade.Matrix4(
             xx * inv, -xy * inv, xz * inv, -xw * inv,
             -yx * inv, yy * inv, -yz * inv, yw * inv,
             zx * inv, -zy * inv, zz * inv, -zw * inv,
@@ -2477,7 +2482,7 @@ DaveShade.matrix4 = class {
     }
 
     get translation() {
-        if (DaveShade.vector3) return new DaveShade.vector3(this.xw, this.yw, this.zw);
+        if (DaveShade.Vector3) return new DaveShade.Vector3(this.xw, this.yw, this.zw);
         return [ this.xw, this.yw, this.zw ];
     }
 
@@ -2493,7 +2498,7 @@ DaveShade.matrix4 = class {
         ];
 
         //Return in the best form
-        if (DaveShade.vector3) return new DaveShade.vector3(...calculated);
+        if (DaveShade.Vector3) return new DaveShade.Vector3(...calculated);
         return calculated;
     }
 
@@ -2507,14 +2512,14 @@ DaveShade.matrix4 = class {
             this.zx / s, this.zy / s, this.zz / s
         ];
 
-        if (DaveShade.matrix3) return new DaveShade.matrix3(...rotationMat);
+        if (DaveShade.Matrix3) return new DaveShade.Matrix3(...rotationMat);
         return rotationMat;
     }
 }
 
 // Just a simple identity matrix
-DaveShade.matrix4.identity = () => {
-    return new DaveShade.matrix4(
+DaveShade.Matrix4.identity = () => {
+    return new DaveShade.Matrix4(
         1, 0, 0, 0,
         0, 1, 0, 0,
         0, 0, 1, 0,
@@ -2523,7 +2528,7 @@ DaveShade.matrix4.identity = () => {
 }
 
 //Camera stuff
-DaveShade.matrix4.projection = (FOV, aspect, near) => {
+DaveShade.Matrix4.projection = (FOV, aspect, near) => {
     const vertical = Math.tan(FOV * Math.PI / 360);
 
     //Get near and invert
@@ -2531,7 +2536,7 @@ DaveShade.matrix4.projection = (FOV, aspect, near) => {
     else if (near <= 0) near = 0.1; //Make sure it isn't <0
     near = 1/near;
     
-    return new DaveShade.matrix4(
+    return new DaveShade.Matrix4(
         near / (vertical * aspect * 2), 0, 0, 0,
         0, near / (vertical * 2), 0, 0,
         0, 0, 1, -1,
@@ -2539,8 +2544,8 @@ DaveShade.matrix4.projection = (FOV, aspect, near) => {
     );
 }
 
-DaveShade.matrix4.orthographic = (zoom, aspect) => {
-    return new DaveShade.matrix4(
+DaveShade.Matrix4.orthographic = (zoom, aspect) => {
+    return new DaveShade.Matrix4(
         zoom / aspect, 0, 0, 0,
         0, zoom, 0, 0,
         0, 0, 1, -1,

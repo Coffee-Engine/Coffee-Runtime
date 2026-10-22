@@ -33,12 +33,12 @@ let timers = {};
 
 //Simple functiosn for timer management
 export function startTimer(id) {
-    if (!timers[id]) timers[id] = new timer();
+    if (!timers[id]) timers[id] = new Timer();
     timers[id].clockStart();
 }
 
 export function endTimer(id) {
-    if (!timers[id]) timers[id] = new timer();
+    if (!timers[id]) timers[id] = new Timer();
     return timers[id].clockEnd();
 }
 

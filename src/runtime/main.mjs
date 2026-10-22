@@ -2,6 +2,7 @@ import { InputManager } from "./input.mjs";
 import * as LoopManager from "./loop.mjs";
 import * as Timers from "./timers.mjs";
 import { Node } from "./nodes/node.mjs";
+import * as renderer from "../renderer/main.mjs";
 
 //Event manager
 const events = {
@@ -52,10 +53,10 @@ export function sendEvent(event, data) {
 const nodeRegistry = {};
 
 //Node registering
-export function isNode(object) { return object instanceof node; }
+export function isNode(object) { return object instanceof Node; }
 
 export function registerNode(id, nodeClass) {
-    if (typeof id == "string" || !isNode(nodeClass.prototype))
+    if (typeof id == "string" && isNode(nodeClass.prototype))
         nodeRegistry[id] = nodeClass;
 }
 
@@ -67,7 +68,7 @@ registerNode("node", Node);
 //Node class fetching
 export function getNodeClass(id) {
     if (nodeRegistry[id]) return nodeRegistry[id];
-    return node;
+    return Node;
 }
 
 //Node spawning
@@ -113,18 +114,20 @@ LoopManager.setLoopFunction((delta) => {
     timing.delta = delta;
 
     //Then run our calls
-    timers.startTimer("update");
+    Timers.startTimer("update");
     sendEvent("preUpdate", updateData);
     sendEvent("update", updateData);
     sendEvent("postUpdate", updateData);
-    timing.update = timers.endTimer("update");
+    timing.update = Timers.endTimer("update");
 
-    timers.startTimer("draw");
+    Timers.startTimer("draw");
     sendEvent("preDraw", drawData);
     sendEvent("draw", drawData);
     sendEvent("postDraw", drawData);
-    timing.draw = timers.endTimer("draw");
+    renderer.endDraw();
+    timing.draw = Timers.endTimer("draw");
 
+    //Calculate unused time
     timing.free = timing.delta - timing.update - timing.draw;
 });
 
