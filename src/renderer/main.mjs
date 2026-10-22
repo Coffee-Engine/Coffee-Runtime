@@ -10,11 +10,13 @@ export const DSI = DaveShade.createInstance(canvas);
 
 //Texture system
 
-//Make sure we have a missing texture
-export const missingTexture = DSI.createTexture([
+//Make sure we have a missing texture that is configured properly
+export const missingTexture = DSI.createTexture(new Uint8Array([
 	255, 0, 255, 255, 0, 0, 0, 255,
 	0, 0, 0, 255, 255, 0, 255, 255
-], 2, 2);
+]), 2, 2);
+
+missingTexture.setFiltering(DSI.FILTERING.NEAREST);
 
 //Shader system
 const shaders = {};

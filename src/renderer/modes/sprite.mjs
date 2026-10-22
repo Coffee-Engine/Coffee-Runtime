@@ -56,17 +56,11 @@ registerDrawMode("sprite", class extends drawMode {
         }
 
         //Set the uniforms and draw
-        this.currentShader.setUniforms({ 
+        this.currentShader.setUniforms({
             "u_transform": data.matrix,
             "u_texture": data.texture
         });
 
         this.currentShader.drawFromBuffers(6);
-
-        console.log(data);
-    }
-
-    exit() {
-        console.log("Goodbye draw mode!");
     }
 });
