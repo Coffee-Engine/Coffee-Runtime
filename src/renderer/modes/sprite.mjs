@@ -1,12 +1,12 @@
 import { 
-    drawMode, registerDrawMode,
+    DrawMode, registerDrawMode,
     getShader, loadShader,
 
     missingTexture,
     DS, DSI
 } from "../main.mjs"
 
-registerDrawMode("sprite", class extends drawMode {
+registerDrawMode("sprite", class extends DrawMode {
     constructor() {
         super();
 

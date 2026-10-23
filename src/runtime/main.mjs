@@ -1,6 +1,7 @@
 import { InputManager } from "./input.mjs";
 import * as LoopManager from "./loop.mjs";
 import * as Timers from "./timers.mjs";
+import * as Nodes from "./nodes.mjs";
 import { Node } from "./nodes/node.mjs";
 import * as renderer from "../renderer/main.mjs";
 
@@ -50,40 +51,16 @@ export function sendEvent(event, data) {
 }
 
 //Node management
-const nodeRegistry = {};
+export const isNode = Nodes.isNode;
 
-//Node registering
-export function isNode(object) { return object instanceof Node; }
+//Registration
+export const registerNode = Nodes.registerNode;
+export const unregisterNode = Nodes.unregisterNode;
+export const getNodeTypes = Nodes.getNodeTypes;
 
-export function registerNode(id, nodeClass) {
-    if (typeof id == "string" && isNode(nodeClass.prototype))
-        nodeRegistry[id] = nodeClass;
-}
-
-export function unregisterNode(id) { if (nodeRegistry[id]) delete nodeRegistry[id]; }
-
-//Register base node for later use
-registerNode("node", Node);
-
-//Node class fetching
-export function getNodeClass(id) {
-    if (nodeRegistry[id]) return nodeRegistry[id];
-    return Node;
-}
-
-//Node spawning
-export function spawnNode(id, parent, parameters) {
-    if (nodeRegistry[id]) {
-        if (typeof parameters != "object") parameters = {};
-
-        //Spawn the node and update listeners post initilization
-        const node = new (getNodeClass(id))(parent, parameters);
-        node._updateListeners();
-
-        return node;
-    }
-    return null
-}
+//Spawning and class management
+export const getNodeClass = Nodes.getNodeClass;
+export const spawnNode = Nodes.spawnNode;
 
 //Just some exposed APIs
 export const input = new InputManager(true);
