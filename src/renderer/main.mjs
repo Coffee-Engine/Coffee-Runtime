@@ -21,7 +21,7 @@ missingTexture.setFiltering(DSI.FILTERING.NEAREST);
 //Shader system
 const shaders = {};
 
-export const missingShader = DSI.createShader("void vertex() {} void fragment() {}");
+export const missingShader = DSI.createShader("void vertex() {} void fragment() { gl_FragColor = vec4(1, 0, 1, 1); }");
 
 //Loading a shader from a path
 export function loadShader(id, path) {
