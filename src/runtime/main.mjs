@@ -1,54 +1,17 @@
 import { InputManager } from "./input.mjs";
 import * as LoopManager from "./loop.mjs";
 import * as Timers from "./timers.mjs";
+import * as Events from "./events.mjs";
 import * as Nodes from "./nodes.mjs";
 import { Node } from "./nodes/node.mjs";
 import * as renderer from "../renderer/main.mjs";
 
 //Event manager
-const events = {
-    preUpdate: [],
-    update: [],
-    postUpdate: [],
-
-    preDraw: [],
-    draw: [],
-    postDraw: [],
-
-    parentChanged: []
-};
-
-export function validEvents() { return Object.keys(events); }
-
-export function addEventListener(event, callback) {
-    if (events[event] && typeof callback == "function") events[event].push(callback);
-}
-
-export function hasEventListener(event, callback) {
-    if (events[event] && typeof callback == "function") 
-        return events[event].indexOf(callback) > -1;
-
-    return false;
-}
-
-export function removeEventListener(event, callback) {
-    if (events[event] && typeof callback == "function") {
-        const callbackPosition = events[event].indexOf(callback);
-        if (callbackPosition > -1) events.event.splice(callbackPosition, 1);
-    }
-}
-
-//For sending events
-export function sendEvent(event, data) {
-    if (events[event]) {
-        //Force data to be an object
-        if (typeof data != "object") data = {};
-
-        //Cycle through all callbacks related to the event
-        let callbacks = events[event];
-        for (let i = 0; i < callbacks.length; i++) { callbacks[i](data); }
-    }
-}
+export const validEvents = Events.validEvents;
+export const addEventListener = Events.addEventListener;
+export const hasEventListener = Events.hasEventListener;
+export const removeEventListener = Events.removeEventListener;
+export const sendEvent = Events.sendEvent;
 
 //Node management
 export const isNode = Nodes.isNode;
