@@ -42,3 +42,4 @@ export const endDraw = DrawModes.endDraw;
 
 //Import the default draw modes.
 import("./modes/sprite.mjs");
+import("./modes/shape.mjs");

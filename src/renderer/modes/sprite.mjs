@@ -42,7 +42,7 @@ registerDrawMode("sprite", class extends DrawMode {
         this.currentShader.setBuffers(this.quad);
     }
 
-    data(data) {
+    draw(data) {
         //Make sure we have the needed data
         //This means, matrix, texture, and shader
         if (!DS.existsAndIs(data.matrix, DS.Matrix3)) data.matrix = DS.Matrix3.identity();

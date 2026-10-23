@@ -4,7 +4,7 @@ const drawModes = {};
 
 export class DrawMode {
     enter() { console.warn("Draw mode enter not defined!"); }
-    data(data) { console.warn("Draw mode data not defined!"); }
+    draw(data) { console.warn("Draw mode data not defined!"); }
     exit() { console.warn("Draw mode exit not defined!"); }
 }
 
@@ -43,7 +43,7 @@ export function draw(mode, data) {
     }
 
     //Send data over
-    currentModeClass.data(data);
+    currentModeClass.draw(data);
 }
 
 //Tell the current mode to exit if possible
