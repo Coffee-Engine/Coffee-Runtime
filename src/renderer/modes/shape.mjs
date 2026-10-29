@@ -12,9 +12,9 @@ registerDrawMode("shape", class extends DrawMode {
 
         //Create the quad used in drawing sprites
         this.data = {
-            a_position: new Float32Array(4 * 10000),
-            a_texcoord: new Float32Array(2 * 10000),
-            a_color: new Float32Array(4 * 10000)
+            a_position: new Float32Array(4 * 9999),
+            a_texcoord: new Float32Array(2 * 9999),
+            a_color: new Float32Array(4 * 9999)
         };
 
         this.buffers = DSI.buffersFromJSON(this.data);
@@ -80,7 +80,7 @@ registerDrawMode("shape", class extends DrawMode {
         }
 
         //Make sure we won't overflow the points
-        if (this.pointCount + ((data.isLine) ? 2 : 3) >= 10000) this.finalizeAndRender();
+        if (this.pointCount + ((data.isLine) ? 6 : 3) >= 9999) this.finalizeAndRender();
 
         //Get position in data arrays
         const v2Pos = this.pointCount * 2;
@@ -90,6 +90,18 @@ registerDrawMode("shape", class extends DrawMode {
         if (data.isLine) {
             if ((!DS.existsAndIs(data.startPosition, DS.Vector3)) || (!DS.existsAndIs(data.endPosition, DS.Vector3)))
                 return;
+
+            let inbetween1 = new DS.Vector3(
+                data.startPosition.x,
+                data.endPosition.y,
+                (data.startPosition.z + data.endPosition.z) / 2
+            );
+
+            let inbetween2 = new DS.Vector3(
+                data.endPosition.x,
+                data.startPosition.y,
+                inbetween1.z
+            );
             
             //Add the positions of each point
             this.data.a_position[v4Pos+0] = data.startPosition.x; 
@@ -99,25 +111,6 @@ registerDrawMode("shape", class extends DrawMode {
             this.data.a_position[v4Pos+4] = data.endPosition.x;
             this.data.a_position[v4Pos+5] = data.endPosition.y;
             this.data.a_position[v4Pos+6] = data.endPosition.z;
-
-            //Then append the sizes
-            this.data.a_position[v4Pos+3] = Math.max(0, DS.cleanNumber(data.startWidth));
-            this.data.a_position[v4Pos+7] = Math.max(0, DS.cleanNumber(data.endWidth));
-
-            //If we have the colours parse and append them, otherwise draw white
-            const startValue = (DS.existsAndIs(data.startColor, Color)) ? data.startColor._UNIFORM_VALUE_ : [ 1, 1, 1, 1 ];
-            const endValue = (DS.existsAndIs(data.endColor, Color)) ? data.endColor._UNIFORM_VALUE_ : startValue;
-
-            //Add it to the array
-            this.data.a_color[v4Pos + 0] = startValue[0];
-            this.data.a_color[v4Pos + 1] = startValue[1];
-            this.data.a_color[v4Pos + 2] = startValue[2];
-            this.data.a_color[v4Pos + 3] = startValue[3];
-
-            this.data.a_color[v4Pos + 4] = endValue[0];
-            this.data.a_color[v4Pos + 5] = endValue[1];
-            this.data.a_color[v4Pos + 6] = endValue[2];
-            this.data.a_color[v4Pos + 7] = endValue[3];
         }
         else {
             if (
@@ -165,7 +158,7 @@ registerDrawMode("shape", class extends DrawMode {
             this.data.a_color[v4Pos + 11] = point3Value[3];
         }
 
-        this.pointCount += (data.isLine) ? 2 : 3;
+        this.pointCount += (data.isLine) ? 6 : 3;
     }
 
     exit() {
