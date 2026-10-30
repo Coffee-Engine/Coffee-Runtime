@@ -14,7 +14,8 @@ registerDrawMode("shape", class extends DrawMode {
         this.data = {
             a_position: new Float32Array(4 * 9999),
             a_texcoord: new Float32Array(2 * 9999),
-            a_color: new Float32Array(4 * 9999)
+            a_color: new Float32Array(4 * 9999),
+            a_linePos: new Float32Array(4 * 9999)
         };
 
         this.buffers = DSI.buffersFromJSON(this.data);
@@ -22,6 +23,7 @@ registerDrawMode("shape", class extends DrawMode {
         //Load the default shaders if they don't exist
         loadShader("untexturedShape", "src/renderer/shaders/shapeUntextured.glsl");
         loadShader("texturedShape", "src/renderer/shaders/shapeTextured.glsl");
+        loadShader("lineShape", "src/renderer/shaders/shapeLine.glsl");
     }
 
     enter() {
@@ -34,7 +36,6 @@ registerDrawMode("shape", class extends DrawMode {
 
     //For drawing the final shape
     finalizeAndRender() {
-
         //Set the buffers and draw
         this.buffers.setData(this.data);
         this.currentShader.setBuffers(this.buffers);
@@ -43,7 +44,7 @@ registerDrawMode("shape", class extends DrawMode {
 
         this.currentShader.drawFromBuffers(
             this.pointCount,
-            (this.isLine) ? DSI.RENDER_TYPE.POINTS : DSI.RENDER_TYPE.TRIANGLES
+            DSI.RENDER_TYPE.TRIANGLES
         );
         
         //Then reset the point count
@@ -55,7 +56,10 @@ registerDrawMode("shape", class extends DrawMode {
         //This means, matrix, texture, and shader
         data.isLine = data.isLine == true;
         data.texture = (DS.existsAndIs(data.texture, DS.Texture)) ? data.texture : null;
-        data.shader = getShader((data.texture && !data.isLine) ? "texturedShape" : "untexturedShape");
+
+        //Get correct shader
+        if (data.isLine) data.shader = getShader("lineShape");
+        else data.shader = getShader((data.texture) ? "texturedShape" : "untexturedShape");
 
         //If we are not drawing the same type of shape, render the last group.
         if (
@@ -91,26 +95,100 @@ registerDrawMode("shape", class extends DrawMode {
             if ((!DS.existsAndIs(data.startPosition, DS.Vector3)) || (!DS.existsAndIs(data.endPosition, DS.Vector3)))
                 return;
 
-            let inbetween1 = new DS.Vector3(
-                data.startPosition.x,
-                data.endPosition.y,
-                (data.startPosition.z + data.endPosition.z) / 2
-            );
+            //Get line width
+            const startWidth = (data.startWidth !== undefined) ? DS.cleanNumber(data.startWidth) : 1;
+            const endWidth = (data.endWidth !== undefined) ? DS.cleanNumber(data.endWidth) : data.startWidth;
 
-            let inbetween2 = new DS.Vector3(
-                data.endPosition.x,
-                data.startPosition.y,
-                inbetween1.z
-            );
+            //Fetch start and end position
+            const { startPosition, endPosition } = data;
             
-            //Add the positions of each point
-            this.data.a_position[v4Pos+0] = data.startPosition.x; 
-            this.data.a_position[v4Pos+1] = data.startPosition.y; 
-            this.data.a_position[v4Pos+2] = data.startPosition.z;
+            //Calculate the cross that describes the line.
+            const towards = endPosition.sub(startPosition).normalized;
+            const perpendicular = new DS.Vector2(-towards.y, towards.x);
 
-            this.data.a_position[v4Pos+4] = data.endPosition.x;
-            this.data.a_position[v4Pos+5] = data.endPosition.y;
-            this.data.a_position[v4Pos+6] = data.endPosition.z;
+            //Then calculate the points.
+            const point1 = [startPosition.x - (towards.x - perpendicular.x) * startWidth,
+                            startPosition.y - (towards.y - perpendicular.y) * startWidth];
+            const point2 = [startPosition.x - (towards.x + perpendicular.x) * startWidth,
+                            startPosition.y - (towards.y + perpendicular.y) * startWidth];
+            const point3 = [endPosition.x + (towards.x - perpendicular.x) * endWidth,
+                            endPosition.y + (towards.y - perpendicular.y) * endWidth];
+            const point4 = [endPosition.x + (towards.x + perpendicular.x) * endWidth,
+                            endPosition.y + (towards.y + perpendicular.y) * endWidth];
+            
+            //Add the positions, depths, and widths of each point of the quad that makes the line
+            this.data.a_position[v4Pos+0] = point1[0]; 
+            this.data.a_position[v4Pos+1] = point1[1]; 
+            this.data.a_position[v4Pos+2] = startPosition.z;
+            this.data.a_position[v4Pos+3] = startWidth;
+            
+            this.data.a_position[v4Pos+4] = point2[0]; 
+            this.data.a_position[v4Pos+5] = point2[1]; 
+            this.data.a_position[v4Pos+6] = startPosition.z;
+            this.data.a_position[v4Pos+7] = startWidth;
+            
+            this.data.a_position[v4Pos+8 ] = point3[0]; 
+            this.data.a_position[v4Pos+9 ] = point3[1]; 
+            this.data.a_position[v4Pos+10] = endPosition.z;
+            this.data.a_position[v4Pos+11] = endWidth;
+
+            this.data.a_position[v4Pos+12] = point4[0]; 
+            this.data.a_position[v4Pos+13] = point4[1]; 
+            this.data.a_position[v4Pos+14] = endPosition.z;
+            this.data.a_position[v4Pos+15] = endWidth;
+            
+            this.data.a_position[v4Pos+16] = point1[0]; 
+            this.data.a_position[v4Pos+17] = point1[1]; 
+            this.data.a_position[v4Pos+18] = startPosition.z;
+            this.data.a_position[v4Pos+19] = startWidth;
+            
+            this.data.a_position[v4Pos+20] = point3[0]; 
+            this.data.a_position[v4Pos+21] = point3[1]; 
+            this.data.a_position[v4Pos+22] = endPosition.z;
+            this.data.a_position[v4Pos+23] = endWidth;
+
+            //Set the colours
+            const startColor = (DS.existsAndIs(data.startColor, Color)) ? data.startColor._UNIFORM_VALUE_ : [ 1, 1, 1, 1 ];
+            const endColor = (DS.existsAndIs(data.endColor, Color)) ? data.endColor._UNIFORM_VALUE_ : startColor;
+
+            this.data.a_color[v4Pos+0] = startColor[0];
+            this.data.a_color[v4Pos+1] = startColor[1];
+            this.data.a_color[v4Pos+2] = startColor[2];
+            this.data.a_color[v4Pos+3] = startColor[3];
+
+            this.data.a_color[v4Pos+4] = startColor[0];
+            this.data.a_color[v4Pos+5] = startColor[1];
+            this.data.a_color[v4Pos+6] = startColor[2];
+            this.data.a_color[v4Pos+7] = startColor[3];
+
+            this.data.a_color[v4Pos+8 ] = endColor[0];
+            this.data.a_color[v4Pos+9 ] = endColor[1];
+            this.data.a_color[v4Pos+10] = endColor[2];
+            this.data.a_color[v4Pos+11] = endColor[3];
+
+            this.data.a_color[v4Pos+12] = endColor[0];
+            this.data.a_color[v4Pos+13] = endColor[1];
+            this.data.a_color[v4Pos+14] = endColor[2];
+            this.data.a_color[v4Pos+15] = endColor[3];
+
+            this.data.a_color[v4Pos+16] = startColor[0];
+            this.data.a_color[v4Pos+17] = startColor[1];
+            this.data.a_color[v4Pos+18] = startColor[2];
+            this.data.a_color[v4Pos+19] = startColor[3];
+
+            this.data.a_color[v4Pos+20] = endColor[0];
+            this.data.a_color[v4Pos+21] = endColor[1];
+            this.data.a_color[v4Pos+22] = endColor[2];
+            this.data.a_color[v4Pos+23] = endColor[3];
+
+            //Append the line positions, these will all be the same so uh...
+            for (let i = v4Pos; i < v4Pos+24; i+=4) {
+                this.data.a_linePos[i+0] = startPosition.x;
+                this.data.a_linePos[i+1] = startPosition.y;
+                this.data.a_linePos[i+2] = endPosition.x;
+                this.data.a_linePos[i+3] = endPosition.y;
+            }
+            
         }
         else {
             if (

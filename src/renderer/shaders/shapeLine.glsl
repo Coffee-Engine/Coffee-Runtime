@@ -1,17 +1,30 @@
 precision mediump float;
 
 attribute vec4 a_position;
+attribute vec4 a_linePos;
 attribute vec4 a_color;
 
+varying vec3 v_position;
+varying vec4 v_linePos;
 varying vec4 v_color;
 
 void vertex() {
     gl_Position = vec4(a_position.xyz, 1);
-    gl_PointSize = 10.0;
+    v_position = a_position.xyw;
 
+    v_linePos = a_linePos;
     v_color = a_color;
 }
 
+float distanceToPoint(vec2 point) {
+    vec2 a2b = v_linePos.zw - v_linePos.xy;
+    vec2 a2p = point - v_linePos.xy;
+    float t = max(min(1.0, dot(a2p, a2b) / pow(length(a2b), 2.0)), 0.0);
+
+    return length(point - (v_linePos.xy + (a2b * t)));
+}
+
 void fragment() {
+    if (distanceToPoint(v_position.xy) > v_position.z) { discard; }
     gl_FragColor = v_color;
 }

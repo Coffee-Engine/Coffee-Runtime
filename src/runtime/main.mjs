@@ -67,6 +67,9 @@ LoopManager.setLoopFunction((delta) => {
     renderer.endDraw();
     timing.draw = Timers.endTimer("draw");
 
+    //Reset the inputs
+    input.update();
+
     //Calculate unused time
     timing.free = timing.delta - timing.update - timing.draw;
 });
