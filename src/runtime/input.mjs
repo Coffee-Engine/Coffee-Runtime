@@ -71,8 +71,8 @@ export class InputManager {
     }
 
     update() {
-        for (let keyID in this.keyboard.held) { this.keyboard.clicked[keyID] = false; }
-        for (let keyID in this.mouse.held) { this.mouse.clicked[keyID] = false; }
+        this.keyboard.clicked = {};
+        this.mouse.clicked = {};
 
         //Reset mouse deltas
         this.mouse.deltaX = 0;

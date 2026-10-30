@@ -61,6 +61,7 @@ LoopManager.setLoopFunction((delta) => {
     timing.update = Timers.endTimer("update");
 
     Timers.startTimer("draw");
+    renderer.updateMatrices();
     sendEvent("preDraw", drawData);
     sendEvent("draw", drawData);
     sendEvent("postDraw", drawData);

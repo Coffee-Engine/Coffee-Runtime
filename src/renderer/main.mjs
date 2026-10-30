@@ -39,6 +39,12 @@ export const getDrawModes = DrawModes.getDrawModes;
 export const draw = DrawModes.draw;
 export const endDraw = DrawModes.endDraw;
 
+let projection2D = DS.Matrix4.identity();
+export function getProjection2D() { return projection2D; }
+export function updateMatrices() {
+	projection2D = DS.Matrix4.orthographic(0.5, canvas.width / canvas.height);
+}
+
 
 //Import the default draw modes.
 import("./modes/sprite.mjs");
