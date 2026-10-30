@@ -16,10 +16,13 @@ void vertex() {
     v_color = a_color;
 }
 
+//Line drawing is rather simple
 float distanceToPoint(vec2 point) {
     vec2 a2b = v_linePos.zw - v_linePos.xy;
     vec2 a2p = point - v_linePos.xy;
-    float t = max(min(1.0, dot(a2p, a2b) / pow(length(a2b), 2.0)), 0.0);
+
+    float l = length(a2b);
+    float t = max(min(1.0, dot(a2p, a2b) / (l * l)), 0.0);
 
     return length(point - (v_linePos.xy + (a2b * t)));
 }
