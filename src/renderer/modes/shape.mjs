@@ -96,8 +96,8 @@ registerDrawMode("shape", class extends DrawMode {
                 return;
 
             //Get line width
-            const startWidth = (data.startWidth !== undefined) ? DS.cleanNumber(data.startWidth) : 1;
-            const endWidth = (data.endWidth !== undefined) ? DS.cleanNumber(data.endWidth) : data.startWidth;
+            let startWidth = Math.max(0, (data.startWidth !== undefined) ? DS.cleanNumber(data.startWidth) : 1);
+            let endWidth = Math.max(0, (data.endWidth !== undefined) ? DS.cleanNumber(data.endWidth) : data.startWidth);
 
             //Fetch start and end position
             const { startPosition, endPosition } = data;
@@ -115,6 +115,12 @@ registerDrawMode("shape", class extends DrawMode {
                             endPosition.y + (towards.y - perpendicular.y) * endWidth];
             const point4 = [endPosition.x + (towards.x + perpendicular.x) * endWidth,
                             endPosition.y + (towards.y + perpendicular.y) * endWidth];
+
+            //If we are square flip into negatives when adding it to the buffer
+            if (data.isSquare) {
+                startWidth = -startWidth;
+                endWidth = -endWidth;
+            }
             
             //Add the positions, depths, and widths of each point of the quad that makes the line
             this.data.a_position[v4Pos+0] = point1[0]; 
