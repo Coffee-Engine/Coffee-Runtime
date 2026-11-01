@@ -1,6 +1,7 @@
 import { 
     DrawMode, registerDrawMode,
     getShader, loadShader,
+    getProjectionMatrix,
 
     missingTexture,
     DS, DSI
@@ -57,7 +58,9 @@ registerDrawMode("sprite", class extends DrawMode {
 
         //Set the uniforms and draw
         this.currentShader.setUniforms({
-            "u_transform": data.matrix,
+            "u_transform": data.matrix.scale(data.texture.width, data.texture.height),
+            "u_projection": getProjectionMatrix("2D"),
+            
             "u_texture": data.texture
         });
 

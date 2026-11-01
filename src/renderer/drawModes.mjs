@@ -3,9 +3,9 @@ let currentModeClass = null;
 const drawModes = {};
 
 export class DrawMode {
-    enter() { console.warn("Draw mode enter not defined!"); }
+    enter() {}
     draw(data) { console.warn("Draw mode data not defined!"); }
-    exit() { console.warn("Draw mode exit not defined!"); }
+    exit() {}
 }
 
 //Draw modes, kind of like scratch's render sections, but a lot cleaner, and nicer to extend.
