@@ -88,8 +88,8 @@ export class Node {
 
     //Replacable functions
     initilize(parameters) {}
-    update({ delta }) {}
-    draw({ ds }) {}
+    update(args) {}
+    draw(args) {}
 
     //Update and draw conditions, not meant to be set in real time.
     canUpdate = true;

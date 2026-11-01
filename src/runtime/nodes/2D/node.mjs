@@ -26,7 +26,7 @@ registerNode("node2D", class extends getNodeClass("node") {
     }
     get rotation() { return this.#rotation; }
 
-    #scale = new DS.Vector2(0, 0);
+    #scale = new DS.Vector2(1, 1);
     set scale(v) {
         //Make sure the position is valid
         if (DS.existsAndIs(v, DS.Vector2)) this.#scale = v;

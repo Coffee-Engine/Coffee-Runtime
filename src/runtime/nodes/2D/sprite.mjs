@@ -5,9 +5,11 @@ import { DS } from "../../../renderer/main.mjs"
 registerNode("sprite2D", class extends getNodeClass("node2D") {
     canDraw = true;
 
-    draw({ renderer }) {
-        renderer.draw("sprite", {
+    draw(args) {
+        args.renderer.draw("sprite", {
             matrix: this.matrix
         });
+
+        super.draw(args);
     }
 });

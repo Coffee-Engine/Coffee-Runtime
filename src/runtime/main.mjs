@@ -85,5 +85,6 @@ LoopManager.setLoopFunction((delta) => {
 //This must be done AFTER creating all the node functions
 import("./nodes/scene.mjs");
 
-import("./nodes/2D/node.mjs");
-import("./nodes/2D/sprite.mjs");
+import("./nodes/2D/node.mjs").then(() => {
+    import("./nodes/2D/sprite.mjs");
+});
