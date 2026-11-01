@@ -1,10 +1,14 @@
 import * as runtime from "./runtime/main.mjs"
 import * as renderer from "./renderer/main.mjs"
+import { EventManager } from "./events.mjs"
 
 
 export default {
     runtime: runtime,
     renderer: renderer,
+
+    //Event management!
+    EventManager: EventManager,
 
     //Get useful math types
     existsAndIs: renderer.DS.existsAndIs,

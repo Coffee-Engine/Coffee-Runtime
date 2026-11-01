@@ -1,7 +1,7 @@
 import { 
     DrawMode, registerDrawMode,
     getShader, loadShader,
-    getProjection2D,
+    getProjectionMatrix,
 
     missingTexture,
     DS, DSI
@@ -42,7 +42,7 @@ registerDrawMode("shape", class extends DrawMode {
         this.currentShader.setBuffers(this.buffers);
 
         if (this.currentTexture) this.currentShader.setUniform("u_texture", this.currentTexture);
-        this.currentShader.setUniform("u_projection", getProjection2D())
+        this.currentShader.setUniform("u_projection", getProjectionMatrix("2D"))
 
         this.currentShader.drawFromBuffers(
             this.pointCount,

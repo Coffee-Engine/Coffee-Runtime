@@ -1,6 +1,8 @@
 import DaveShade from "../lib/daveShade.mjs";
 import * as Shaders from "./shaders.mjs";
 import * as DrawModes from "./drawModes.mjs";
+import * as Projections from "./projections.mjs";
+import { EventManager } from "../events.mjs";
 import "../lib/heuphoria.js";
 
 //Setup the renderer
@@ -9,6 +11,10 @@ export const canvas = document.createElement("canvas");
 //Daveshade stuff
 export const DS = DaveShade;
 export const DSI = DaveShade.createInstance(canvas);
+
+//Canvas sizing
+export const resize = (WIDTH, HEIGHT) => { DSI.resize(WIDTH, HEIGHT); };
+export function getSize() { return DS.Vector2(canvas.width, canvas.height); }
 
 //Texture system
 
@@ -39,13 +45,44 @@ export const getDrawModes = DrawModes.getDrawModes;
 export const draw = DrawModes.draw;
 export const endDraw = DrawModes.endDraw;
 
-let projection2D = DS.Matrix4.identity();
-export function getProjection2D() { return projection2D; }
-export function updateMatrices() {
-	projection2D = DS.Matrix4.orthographic(0.5, canvas.width / canvas.height);
-}
+//Now for projection, this is simple and we can expand upon it later.
+export const Projection = Projections.Projection;
 
+export const registerProjection = Projections.registerProjection;
+export const getProjection = Projections.getProjection;
+export const getProjectionMatrix = Projections.getProjectionMatrix;
+export const getProjections = Projections.getProjections;
+
+//Now finally, for events
+const eventManager = new EventManager([ "resized" ]);
+
+export const validEvents = () => eventManager.validEvents();
+export const addEventListener = (event, callback) => eventManager.addEventListener(event, callback);
+export const hasEventListener = (event, callback) => eventManager.hasEventListener(event, callback);
+export const removeEventListener = (event, callback) => eventManager.removeEventListener(event, callback);
+export const sendEvent = (event, data) => eventManager.sendEvent(event, data);
 
 //Import the default draw modes.
 import("./modes/sprite.mjs");
 import("./modes/shape.mjs");
+
+//Create the default projection
+//Right now it's only 2D
+registerProjection("2D", new Projection(1, true));
+
+//Now it's time for the resize observer, we only need like... two right now
+export const resizeObserver = new ResizeObserver(() => {
+	//Get needed variables
+	const { width, height } = canvas;
+	const projections = Projections.getProjections();
+
+	//Loop through and resize the different projections
+	for (let i = 0; i < projections.length; i++) {
+        getProjection(projections[i]).updateMatrix(width, height);
+    }
+
+	//Send the event
+	sendEvent("resized", { width: width, height: height });
+});
+
+resizeObserver.observe(canvas);

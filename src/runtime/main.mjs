@@ -1,17 +1,23 @@
 import { InputManager } from "./input.mjs";
 import * as LoopManager from "./loop.mjs";
 import * as Timers from "./timers.mjs";
-import * as Events from "./events.mjs";
+import { EventManager } from "../events.mjs";
 import * as Nodes from "./nodes.mjs";
 import { Node } from "./nodes/node.mjs";
 import * as renderer from "../renderer/main.mjs";
 
 //Event manager
-export const validEvents = Events.validEvents;
-export const addEventListener = Events.addEventListener;
-export const hasEventListener = Events.hasEventListener;
-export const removeEventListener = Events.removeEventListener;
-export const sendEvent = Events.sendEvent;
+const eventManager = new EventManager([
+    "preUpdate", "update", "postUpdate",
+    "preDraw", "draw", "postDraw",
+    "parentChanged"
+]);
+
+export const validEvents = () => eventManager.validEvents();
+export const addEventListener = (event, callback) => eventManager.addEventListener(event, callback);
+export const hasEventListener = (event, callback) => eventManager.hasEventListener(event, callback);
+export const removeEventListener = (event, callback) => eventManager.removeEventListener(event, callback);
+export const sendEvent = (event, data) => eventManager.sendEvent(event, data);
 
 //Node management
 export const isNode = Nodes.isNode;
@@ -61,7 +67,6 @@ LoopManager.setLoopFunction((delta) => {
     timing.update = Timers.endTimer("update");
 
     Timers.startTimer("draw");
-    renderer.updateMatrices();
     sendEvent("preDraw", drawData);
     sendEvent("draw", drawData);
     sendEvent("postDraw", drawData);
