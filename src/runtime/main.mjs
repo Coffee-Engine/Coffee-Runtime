@@ -51,7 +51,8 @@ export const timing = {
 //Add data for the main two event listeners, doing this out here to stop redeclaration
 //and for easy editability
 const updateData = { delta: 0 };
-const drawData = {};
+const drawData = { renderer: renderer };
+let currentScene = null;
 
 //Set the default loop
 LoopManager.setLoopFunction((delta) => {
@@ -80,6 +81,9 @@ LoopManager.setLoopFunction((delta) => {
     timing.free = timing.delta - timing.update - timing.draw;
 });
 
-//Import the default nodes. (Currently only the scene)
-//This must be done AFTER creating all the scene data due to how the node is registered
+//Import the default nodes.
+//This must be done AFTER creating all the node functions
 import("./nodes/scene.mjs");
+
+import("./nodes/2D/node.mjs");
+import("./nodes/2D/sprite.mjs");
