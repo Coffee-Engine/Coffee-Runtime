@@ -4,7 +4,7 @@ export class EventManager {
     constructor(events) {
         //Make sure events are valid, then register them
         if (Array.isArray(events)) for (let i = 0; i < events.length; i++) {
-            this.#events[`${events[i]}`] = {};
+            this.#events[`${events[i]}`] = [];
         }
     }
 
