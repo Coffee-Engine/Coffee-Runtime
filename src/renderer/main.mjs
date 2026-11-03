@@ -11,7 +11,14 @@ export const canvas = document.createElement("canvas");
 
 //Daveshade stuff
 export const DS = DaveShade;
-export const DSI = DaveShade.createInstance(canvas);
+export const DSI = DaveShade.createInstance(canvas, {
+	alpha: true,
+	depth: true,
+
+	preserveDrawingBuffer: false,
+});
+
+DSI.useBlending();
 
 //Canvas sizing
 export const resize = (WIDTH, HEIGHT) => { DSI.resize(WIDTH, HEIGHT); };

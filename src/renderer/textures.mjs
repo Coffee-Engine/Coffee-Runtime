@@ -21,9 +21,10 @@ export function loadTexture(url) {
         if (typeof url != "string") return resolve(missingTexture);
         if (textures[url]) return resolve(url);
                 
-        textures[id] = missingTexture;
-        textures[id] = await DSI.textureFromURL(url);
-        resolve(textures[id]);
+        textures[url] = missingTexture;
+        textures[url] = await DSI.textureFromURL(url);
+        textures[url].setFiltering(DSI.FILTERING.NEAREST);
+        resolve(textures[url]);
     });
 }
 

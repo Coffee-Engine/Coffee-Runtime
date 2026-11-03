@@ -18,4 +18,5 @@ void vertex() {
 
 void fragment() {
     gl_FragColor = texture2D(u_texture, v_texcoord);
+    if (gl_FragColor.w == 0.0) { discard; }
 }
