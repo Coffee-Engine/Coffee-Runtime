@@ -4,6 +4,7 @@ import * as Timers from "./timers.mjs";
 import { EventManager } from "../events.mjs";
 import * as Nodes from "./nodes.mjs";
 import { Node } from "./nodes/node.mjs";
+import * as Scripts from "./scripts.mjs";
 import * as renderer from "../renderer/main.mjs";
 
 //Event manager
@@ -30,6 +31,12 @@ export const getNodeTypes = Nodes.getNodeTypes;
 //Spawning and class management
 export const getNodeClass = Nodes.getNodeClass;
 export const spawnNode = Nodes.spawnNode;
+
+//Script management
+export const loadScript = Scripts.loadScript;
+export const unloadScript = Scripts.unloadScript;
+export const getScript = Scripts.getScript;
+export const getScripts = Scripts.getScripts;
 
 //Just some exposed APIs
 export const input = new InputManager(true);

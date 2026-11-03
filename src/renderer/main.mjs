@@ -15,7 +15,7 @@ export const DSI = DaveShade.createInstance(canvas, {
 	alpha: true,
 	depth: true,
 
-	preserveDrawingBuffer: false,
+	preserveDrawingBuffer: true,
 });
 
 DSI.useBlending();

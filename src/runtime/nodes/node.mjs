@@ -1,6 +1,6 @@
 import {
     addEventListener, hasEventListener, removeEventListener, sendEvent,
-    isNode 
+    isNode, loadScript
 } from "../main.mjs";
 
 export class Node {
@@ -75,6 +75,22 @@ export class Node {
             removeEventListener("draw", this._selfDraw);
     }
 
+    //Script management
+    #script = null;
+    #scriptPath = "";
+    set script(v) {
+        if (this.#script) this.#script.dispose(this);
+
+        //Load the script from the path
+        this.#scriptPath = v;
+        this.#script = null;
+        loadScript(v).then(loaded => {
+            if (loaded) this.#script = new loaded(this);
+        });
+    }
+
+    get script() { return this.#scriptPath; }
+
     constructor(parent, parameters) {
         //Prevent dis-ambiguation in listeners while making calls
         const self = this;
@@ -86,8 +102,8 @@ export class Node {
     }
 
     //Replacable functions
-    update(args) {}
-    draw(args) {}
+    update(args) { if (this.#script) this.#script.update(this, args); }
+    draw(args) { if (this.#script) this.#script.draw(this, args); }
 
     //Update and draw conditions, not meant to be set in real time.
     canUpdate = true;
