@@ -83,8 +83,9 @@ LoopManager.setLoopFunction((delta) => {
 
 //Import the default nodes.
 //This must be done AFTER creating all the node functions
-import("./nodes/scene.mjs");
+(async function () {
+    await import("./nodes/scene.mjs");
 
-import("./nodes/2D/node.mjs").then(() => {
-    import("./nodes/2D/sprite.mjs");
-});
+    await import("./nodes/2D/node.mjs");
+    await import("./nodes/2D/sprite.mjs");
+})();

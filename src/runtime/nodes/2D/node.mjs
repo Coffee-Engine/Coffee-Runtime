@@ -4,7 +4,7 @@ import { DS } from "../../../renderer/main.mjs"
 //Register the node, this is just a good helper class for scene stuff :3
 registerNode("node2D", class extends getNodeClass("node") {
     #matrix = DS.Matrix3.identity();
-    get matrix() { this.#matrix; }
+    get matrix() { return this.#matrix; }
 
     //Transformations are rather simple
     #position = new DS.Vector2(0, 0);
@@ -28,7 +28,7 @@ registerNode("node2D", class extends getNodeClass("node") {
 
     #scale = new DS.Vector2(1, 1);
     set scale(v) {
-        //Make sure the position is valid
+        //Make sure the scale is valid
         if (DS.existsAndIs(v, DS.Vector2)) this.#scale = v;
         else this.#scale = new DS.Vector2(1, 1);
 
@@ -39,8 +39,8 @@ registerNode("node2D", class extends getNodeClass("node") {
 
     updateMatrix() {
         this.#matrix = DS.Matrix3.identity()
-            .translate(this.postiion)
+            .translate(this.position.x, this.position.y)
             .rotate(this.rotation)
-            .scale(this.scale);
+            .scale(this.scale.x, this.scale.y);
     }
 });
