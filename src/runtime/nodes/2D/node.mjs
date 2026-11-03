@@ -36,7 +36,7 @@ registerNode("node2D", class extends getNodeClass("node") {
         else this.#scale = new DS.Vector2(1, 1);
 
         //Add the change listener
-        if (!this.#position.onChange) this.#position.onChange = () => { this.updateMatrix(); }
+        if (!this.#scale.onChange) this.#scale.onChange = () => { this.updateMatrix(); }
 
         //Update the matrix
         this.updateMatrix();
