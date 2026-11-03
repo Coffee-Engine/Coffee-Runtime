@@ -3,7 +3,7 @@ import {
     getShader, loadShader,
     getProjectionMatrix,
 
-    missingTexture,
+    getMissingTexture,
     DS, DSI
 } from "../main.mjs"
 
@@ -57,7 +57,7 @@ registerDrawMode("shape", class extends DrawMode {
         //Make sure we have the needed data
         //This means, matrix, texture, and shader
         data.isLine = data.isLine == true;
-        data.texture = (DS.existsAndIs(data.texture, DS.Texture)) ? data.texture : null;
+        data.texture = (DS.existsAndIs(data.texture, DS.Texture)) ? data.texture : getMissingTexture();
 
         //Get correct shader
         if (data.isLine) data.shader = getShader("lineShape");

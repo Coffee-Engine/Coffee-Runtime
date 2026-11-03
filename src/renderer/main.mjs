@@ -1,4 +1,5 @@
 import DaveShade from "../lib/daveShade.mjs";
+import * as Textures from "./textures.mjs";
 import * as Shaders from "./shaders.mjs";
 import * as DrawModes from "./drawModes.mjs";
 import * as Projections from "./projections.mjs";
@@ -17,20 +18,21 @@ export const resize = (WIDTH, HEIGHT) => { DSI.resize(WIDTH, HEIGHT); };
 export function getSize() { return DS.Vector2(canvas.width, canvas.height); }
 
 //Texture system
+Textures.createMissingTexture();
 
-//Make sure we have a missing texture that is configured properly
-export const missingTexture = DSI.createTexture(new Uint8Array([
-	255, 0, 255, 255, 0, 0, 0, 255,
-	0, 0, 0, 255, 255, 0, 255, 255
-]), 2, 2);
-
-missingTexture.setFiltering(DSI.FILTERING.NEAREST);
+export const loadTexture = Textures.loadTexture;
+export const unloadTexture = Textures.unloadTexture;
+export const getTexture = Textures.getTexture;
+export const getMissingTexture = Textures.getMissingTexture;
+export const getTextures = Textures.getTextures;
 
 //Shader stuff
 export const missingShader = Shaders.createMissingShader();
 
 export const loadShader = Shaders.loadShader;
+export const unloadShader = Shaders.unloadShader;
 export const getShader = Shaders.getShader;
+export const getMissingShader = Shaders.getMissingShader;
 export const getShaders = Shaders.getShaders;
 
 //Draw mode stuff. thankfully with .MJS we can store these in seperate files and export them from here

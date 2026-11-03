@@ -45,11 +45,11 @@ registerNode("node2D", class extends getNodeClass("node") {
 
     //Initilize the positions to be tracked
     constructor(parent, parameters) {
-        super(parameters);
+        super(parent, parameters);
 
         //Make sure the vectors are tracking
-        this.position = this.#position;
-        this.scale = this.#scale;
+        this.position = (DS.existsAndIs(parameters.position, DS.Vector2)) ? parameters.position : this.#position;
+        this.scale = (DS.existsAndIs(parameters.scale, DS.Vector2)) ? parameters.scale : this.#scale;
     }
 
     updateMatrix() {

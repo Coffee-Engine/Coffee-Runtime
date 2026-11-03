@@ -3,7 +3,7 @@ import {
     getShader, loadShader,
     getProjectionMatrix,
 
-    missingTexture,
+    getMissingTexture,
     DS, DSI
 } from "../main.mjs"
 
@@ -47,7 +47,7 @@ registerDrawMode("sprite", class extends DrawMode {
         //Make sure we have the needed data
         //This means, matrix, texture, and shader
         if (!DS.existsAndIs(data.matrix, DS.Matrix3)) data.matrix = DS.Matrix3.identity();
-        if (!DS.existsAndIs(data.texture, DS.Texture)) data.texture = missingTexture;
+        if (!DS.existsAndIs(data.texture, DS.Texture)) data.texture = getMissingTexture();
         if (!DS.existsAndIs(data.shader, DS.Shader)) data.shader = getShader("sprite");
         
         //If we aren't using the same shader as before set the buffers to the new shader
