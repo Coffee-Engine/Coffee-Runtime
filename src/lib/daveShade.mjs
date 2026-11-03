@@ -619,7 +619,7 @@ DaveShade.WebGLModule = class extends DaveShade.Module {
         //Check uniform info and set appropriately
         const uniformInfo = SHADER.UNIFORMS[UNIFORM];
         if (!uniformInfo) return;
-
+        
         const isArray = Array.isArray(uniformInfo);
         if (isArray && Array.isArray(VALUE)) {
             if (!NO_SET_PROGRAM) this.useProgram(SHADER.PROGRAM);
@@ -1485,10 +1485,24 @@ DaveShade.findFunctionInGLSL = (glsl, func, type) => {
 DaveShade.Vector2 = class {
     //Private values
     #x = 0; #y = 0;
+    #onChange = null;
 
-    //To keep the vector clean
-    set x(v) { this.#x = DaveShade.cleanNumber(v); } get x() { return this.#x; }
-    set y(v) { this.#y = DaveShade.cleanNumber(v); } get y() { return this.#y; }
+    //Do an on change value
+    set onChange(v) { if (typeof v == "function") this.#onChange = v; }
+    get onChange() { return this.#onChange; }
+
+    //To keep the vector clean and detect and to look for mutations
+    set x(v) {
+        this.#x = DaveShade.cleanNumber(v);
+        if (this.#onChange) this.#onChange();
+    }
+    get x() {return this.#x; }
+    
+    set y(v) {
+        this.#y = DaveShade.cleanNumber(v);
+        if (this.#onChange) this.#onChange();
+    }
+    get y() { return this.#y; }
 
     //Clean and simple
     get _UNIFORM_VALUE_() { return [ this.x, this.y ]; }
@@ -1633,11 +1647,30 @@ DaveShade.Vector2.down = () => { return new DaveShade.Vector2(0, -1); }
 DaveShade.Vector3 = class {
     //Private values
     #x = 0; #y = 0; #z = 0;
+    #onChange = null;
 
-    //To keep the vector clean
-    set x(v) { this.#x = DaveShade.cleanNumber(v); } get x() { return this.#x; }
-    set y(v) { this.#y = DaveShade.cleanNumber(v); } get y() { return this.#y; }
-    set z(v) { this.#z = DaveShade.cleanNumber(v); } get z() { return this.#z; }
+    //Do an on change value
+    set onChange(v) { if (typeof v == "function") this.#onChange = v; }
+    get onChange() { return this.#onChange; }
+
+    //To keep the vector clean and to look for mutations
+    set x(v) {
+        this.#x = DaveShade.cleanNumber(v);
+        if (this.#onChange) this.#onChange();
+    }
+    get x() { return this.#x; }
+    
+    set y(v) {
+        this.#y = DaveShade.cleanNumber(v);
+        if (this.#onChange) this.#onChange();
+    }
+    get y() { return this.#y; }
+    
+    set z(v) {
+        this.#z = DaveShade.cleanNumber(v);
+        if (this.#onChange) this.#onChange();
+    }
+    get z() { return this.#z; }
 
     //Clean and simple
     get _UNIFORM_VALUE_() { return [ this.x, this.y, this.z ]; }
@@ -1826,12 +1859,36 @@ DaveShade.Vector3.backward = () => { return new DaveShade.Vector3(0, 0, -1); }
 DaveShade.Vector4 = class {
     //Private values
     #x = 0; #y = 0; #z = 0; #w = 0;
+    #onChange = null;
+
+    //Do an on change value
+    set onChange(v) { if (typeof v == "function") this.#onChange = v; }
+    get onChange() { return this.#onChange; }
 
     //To keep the vector clean
-    set x(v) { this.#x = DaveShade.cleanNumber(v); } get x() { return this.#x; }
-    set y(v) { this.#y = DaveShade.cleanNumber(v); } get y() { return this.#y; }
-    set z(v) { this.#z = DaveShade.cleanNumber(v); } get z() { return this.#z; }
-    set w(v) { this.#w = DaveShade.cleanNumber(v); } get w() { return this.#w; }
+    set x(v) {
+        this.#x = DaveShade.cleanNumber(v);
+        if (this.#onChange) this.#onChange();
+    }
+    get x() { return this.#x; }
+    
+    set y(v) {
+        this.#y = DaveShade.cleanNumber(v);
+        if (this.#onChange) this.#onChange();
+    }
+    get y() { return this.#y; }
+    
+    set z(v) {
+        this.#z = DaveShade.cleanNumber(v);
+        if (this.#onChange) this.#onChange();
+    }
+    get z() { return this.#z; }
+    
+    set w(v) {
+        this.#w = DaveShade.cleanNumber(v);
+        if (this.#onChange) this.#onChange();
+    }
+    get w() { return this.#w; }
 
     //Clean and simple
     get _UNIFORM_VALUE_() { return [ this.x, this.y, this.z, this.w ]; }

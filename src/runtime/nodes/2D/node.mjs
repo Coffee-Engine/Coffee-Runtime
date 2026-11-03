@@ -10,8 +10,11 @@ registerNode("node2D", class extends getNodeClass("node") {
     #position = new DS.Vector2(0, 0);
     set position(v) {
         //Make sure the position is valid
-        if (DS.existsAndIs(v, DS.Vector2)) this.#position = v;
+        if (DS.existsAndIs(v, DS.Vector2)) this.#position = v.duplicate();
         else this.#position = new DS.Vector2(0, 0);
+
+        //Add the change listener
+        if (!this.#position.onChange) this.#position.onChange = () => { this.updateMatrix(); }
 
         //Update the matrix
         this.updateMatrix();
@@ -29,13 +32,25 @@ registerNode("node2D", class extends getNodeClass("node") {
     #scale = new DS.Vector2(1, 1);
     set scale(v) {
         //Make sure the scale is valid
-        if (DS.existsAndIs(v, DS.Vector2)) this.#scale = v;
+        if (DS.existsAndIs(v, DS.Vector2)) this.#scale = v.duplicate();
         else this.#scale = new DS.Vector2(1, 1);
+
+        //Add the change listener
+        if (!this.#position.onChange) this.#position.onChange = () => { this.updateMatrix(); }
 
         //Update the matrix
         this.updateMatrix();
     }
     get scale() { return this.#scale; }
+
+    //Initilize the positions to be tracked
+    constructor(parent, parameters) {
+        super(parameters);
+
+        //Make sure the vectors are tracking
+        this.position = this.#position;
+        this.scale = this.#scale;
+    }
 
     updateMatrix() {
         this.#matrix = DS.Matrix3.identity()

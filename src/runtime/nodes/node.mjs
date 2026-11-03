@@ -83,11 +83,9 @@ export class Node {
 
         //Then the initilization stuff
         this.parent = parent;
-        this.initilize(parameters);
     }
 
     //Replacable functions
-    initilize(parameters) {}
     update(args) {}
     draw(args) {}
 
