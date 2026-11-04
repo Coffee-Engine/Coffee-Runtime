@@ -2183,6 +2183,14 @@ DaveShade.Matrix3 = class {
         );
     }
 
+    skew(x, y) {
+        return this.multiply(new DaveShade.Matrix3(
+            1, x, 0,
+            y, 1, 0,
+            0, 0, 1
+        ));
+    }
+
     get _UNIFORM_VALUE_() {
         return [
             this.xx, this.xy, this.xz,
@@ -2527,6 +2535,15 @@ DaveShade.Matrix4 = class {
             zx * inv, -zy * inv, zz * inv, -zw * inv,
             -wx * inv, wy * inv, -wz * inv, ww * inv
         );
+    }
+
+    skew(x, y, z) {
+        return this.multiply(new DaveShade.Matrix4(
+            1, x, x, 0,
+            y, 1, y, 0,
+            z, z, 1, 0,
+            0, 0, 0, 1,
+        ));
     }
 
     get _UNIFORM_VALUE_() {

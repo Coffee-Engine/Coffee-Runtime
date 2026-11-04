@@ -6,6 +6,7 @@ registerNode("node2D", class extends getNodeClass("node") {
     #matrix = DS.Matrix3.identity();
     get matrix() { return this.#matrix; }
 
+    
     //Transformations are rather simple
     #position = new DS.Vector2(0, 0);
     set position(v) {
@@ -21,6 +22,7 @@ registerNode("node2D", class extends getNodeClass("node") {
     }
     get position() { return this.#position; }
 
+    //Rotating
     #rotation = 0;
     set rotation(v) {
         //Set the value and update the matrix
@@ -29,6 +31,7 @@ registerNode("node2D", class extends getNodeClass("node") {
     }
     get rotation() { return this.#rotation; }
 
+    //Resizing
     #scale = new DS.Vector2(1, 1);
     set scale(v) {
         //Make sure the scale is valid
@@ -43,6 +46,22 @@ registerNode("node2D", class extends getNodeClass("node") {
     }
     get scale() { return this.#scale; }
 
+    //Just one last cool translation
+    #skew = new DS.Vector2(0, 0);
+    set skew(v) {
+        //Make sure the scale is valid
+        if (DS.existsAndIs(v, DS.Vector2)) this.#skew = v.duplicate();
+        else this.#skew = new DS.Vector2(1, 1);
+
+        //Add the change listener
+        if (!this.#skew.onChange) this.#skew.onChange = () => { this.updateMatrix(); }
+
+        //Update the matrix
+        this.updateMatrix();
+    }
+    get skew() { return this.#skew; }
+
+
     //Initilize the positions to be tracked
     constructor(parent, parameters) {
         super(parent, parameters);
@@ -56,6 +75,7 @@ registerNode("node2D", class extends getNodeClass("node") {
         this.#matrix = DS.Matrix3.identity()
             .translate(this.position.x, this.position.y)
             .rotate(this.rotation)
-            .scale(this.scale.x, this.scale.y);
+            .scale(this.scale.x, this.scale.y)
+            .skew(this.skew.x, this.skew.y);
     }
 });
