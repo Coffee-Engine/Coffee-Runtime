@@ -8,46 +8,57 @@ registerNode("scene", class extends getNodeClass("node") {
     canDraw = true;
     forceDraw = true;
 
-    saveSceneData() {
-        const serializeObject = (obj) => {
-            //Intilize the returned value and loop through keys
-            const returned = {};
-            for (let key in obj) {
-                //Try to serialize it
-                const serialized = serialize(obj[key]);
+    serializeObject(obj){
+        //Intilize the returned value and loop through keys
+        const returned = {};
+        for (let key in obj) {
+            //Try to serialize it
+            const serialized = serialize(obj[key]);
 
-                //If it can be serialized, do it, otherwise, go further down if possible.
-                if (!serialized && typeof obj[key] == "object")
-                    returned[key] = serializeObject(obj[key]);
-                else if (serialized) returned[key] = serialized;
-                //If we can't do anything return the normal object
-                else returned[key] = obj[key];
-            }
-
-            return returned;
+            //If it can be serialized, do it, otherwise, go further down if possible.
+            if (!serialized && typeof obj[key] == "object")
+                returned[key] = this.serializeObject(obj[key]);
+            else if (serialized) returned[key] = serialized;
+            //If we can't do anything return the normal object
+            else returned[key] = obj[key];
         }
 
-        const grabChildArray = (children) => {
-            const returned = [];
-
-            //Loop through children
-            for (let i = 0; i < children.length; i++) {
-                //Find the child and serialize it
-                const child = children[i];
-                returned.push({
-                    type: child.__TYPE__,
-                    children: grabChildArray(child.children),
-                    properties: serializeObject(child.serializeProperties())
-                });
-            }
-
-            return returned;
-        }
-        
-        return grabChildArray([ this ]);
+        return returned;
     }
 
-    loadSceneData() {
+    grabChildArray(children) {
+        const returned = [];
 
+        //Loop through children
+        for (let i = 0; i < children.length; i++) {
+            //Find the child and serialize it
+            const child = children[i];
+            returned.push({
+                type: child.__TYPE__,
+                children: this.grabChildArray(child.children),
+                properties: this.serializeObject(child.serializeProperties())
+            });
+        }
+
+        return returned;
+    }
+
+    saveSceneData() { return this.grabChildArray([ this ])[0]; }
+
+    loadSceneData(data) {
+        //Make sure scene data is valid
+        if (
+            typeof data == "object" &&
+            data.type == this.__TYPE__
+        ) {
+            this.dispose();
+            console.log(data);
+        }
+    }
+
+    //We don't delete the scene.
+    dispose() {
+        for (let i = 0; i < this.#children; i++) this.#children[i].dispose();
+        this.script = "";
     }
 });

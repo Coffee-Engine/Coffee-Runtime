@@ -86,6 +86,7 @@ registerNode("node2D", class extends getNodeClass("node") {
                 position: this.position,
                 rotation: this.rotation,
                 scale: this.scale,
+                skew: this.skew
             },
 
             ...super.serializeProperties()

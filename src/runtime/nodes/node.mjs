@@ -109,6 +109,14 @@ export class Node {
     //Replacable functions
     update(args) { if (this.#script) this.#script.update(this, args); }
     draw(args) { if (this.#script) this.#script.draw(this, args); }
+    dispose() {
+        //Remove ourselves from our parent
+        this.parent = null;
+
+        //Then dispose of children and our script
+        for (let i = 0; i < this.#children; i++) this.#children[i].dispose();
+        if (this.#script) this.#script.dispose(this);
+    }
 
     //Property Management
     serializeProperties() {
