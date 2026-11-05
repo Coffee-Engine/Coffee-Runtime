@@ -20,7 +20,7 @@ registerNode("scene", class extends getNodeClass("node") {
                 returned.push({
                     type: child.__TYPE__,
                     children: grabChildArray(child.children),
-                    properties: child.fetchProperties()
+                    properties: child.serializeProperties()
                 });
             }
 

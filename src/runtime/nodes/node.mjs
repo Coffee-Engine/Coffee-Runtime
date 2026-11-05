@@ -86,9 +86,12 @@ export class Node {
         //Load the script from the path
         this.#scriptPath = v;
         this.#script = null;
-        loadScript(v).then(loaded => {
-            if (loaded) this.#script = new loaded(this);
-        });
+
+        //Load a new script if we have a path
+        if (this.#scriptPath)
+            loadScript(v).then(loaded => {
+                if (loaded) this.#script = new loaded(this);
+            });
     }
 
     get script() { return this.#scriptPath; }
@@ -107,8 +110,8 @@ export class Node {
     update(args) { if (this.#script) this.#script.update(this, args); }
     draw(args) { if (this.#script) this.#script.draw(this, args); }
 
-    //Serialization of properties
-    fetchProperties() {
+    //Property Management
+    serializeProperties() {
         return { 
             script: {
                 path: this.#scriptPath,

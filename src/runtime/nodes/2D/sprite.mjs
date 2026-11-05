@@ -9,9 +9,11 @@ registerNode("sprite2D", class extends getNodeClass("node2D") {
     #spritePath = "";
     set sprite(v) {
         this.#spritePath = v;
-        loadTexture(this.#spritePath).then(sprite => {
-            this.#sprite = sprite;
-        });
+        if (this.#spritePath)
+            loadTexture(this.#spritePath).then(sprite => {
+                this.#sprite = sprite;
+            });
+        else this.#sprite = null;
     }
     
     get sprite() { return this.#spritePath; }
@@ -26,13 +28,13 @@ registerNode("sprite2D", class extends getNodeClass("node2D") {
     }
 
     //Fetch properties specific to this node
-    fetchProperties() {
+    serializeProperties() {
         return { 
             sprite2D: {
                 sprite: this.#spritePath,
             },
 
-            ...super.fetchProperties()
+            ...super.serializeProperties()
         };
     }
 });

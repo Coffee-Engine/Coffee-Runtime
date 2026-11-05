@@ -5,6 +5,7 @@ import { EventManager } from "../events.mjs";
 import * as Nodes from "./nodes.mjs";
 import { Node } from "./nodes/node.mjs";
 import * as Scripts from "./scripts.mjs";
+import * as Serialization from "./serialization.mjs";
 import * as renderer from "../renderer/main.mjs";
 
 //Event manager
@@ -56,6 +57,11 @@ export const timing = {
     free: 0,
 };
 
+//Serialization
+export const registerSerializationFor = Serialization.registerSerializationFor;
+export const serialize = Serialization.serialize;
+export const deserialize = Serialization.deserialize;
+
 //Add data for the main two event listeners, doing this out here to stop redeclaration
 //and for easy editability
 const updateData = { delta: 0 };
@@ -97,3 +103,21 @@ LoopManager.setLoopFunction((delta) => {
     await import("./nodes/2D/node.mjs");
     await import("./nodes/2D/sprite.mjs");
 })();
+
+//Register default serializations
+
+//Vectors
+registerSerializationFor(
+    renderer.DS.Vector2, "Vector2",
+    (obj) => obj._UNIFORM_VALUE_
+)
+
+registerSerializationFor(
+    renderer.DS.Vector3, "Vector3",
+    (obj) => obj._UNIFORM_VALUE_
+)
+
+registerSerializationFor(
+    renderer.DS.Vector4, "Vector4",
+    (obj) => obj._UNIFORM_VALUE_
+)

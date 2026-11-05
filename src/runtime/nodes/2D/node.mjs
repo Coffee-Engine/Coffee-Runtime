@@ -80,7 +80,7 @@ registerNode("node2D", class extends getNodeClass("node") {
     }
 
     //Fetch properties specific to this node
-    fetchProperties() {
+    serializeProperties() {
         return { 
             node2D: {
                 position: this.position,
@@ -88,7 +88,7 @@ registerNode("node2D", class extends getNodeClass("node") {
                 scale: this.scale,
             },
 
-            ...super.fetchProperties()
+            ...super.serializeProperties()
         };
     }
 });
