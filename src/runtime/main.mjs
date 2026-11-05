@@ -33,6 +33,7 @@ export const getNodeClass = Nodes.getNodeClass;
 export const spawnNode = Nodes.spawnNode;
 
 //Script management
+export const Script = Scripts.Script;
 export const loadScript = Scripts.loadScript;
 export const unloadScript = Scripts.unloadScript;
 export const getScript = Scripts.getScript;

@@ -1,6 +1,6 @@
 import {
     addEventListener, hasEventListener, removeEventListener, sendEvent,
-    isNode, loadScript
+    isNode, Script, loadScript
 } from "../main.mjs";
 
 export class Node {
@@ -59,23 +59,25 @@ export class Node {
         //Add the update function if it can be updated
         if (
             this.forceUpdate || 
-            (this.canUpdate && this.parent && !hasEventListener("update", this._selfUpdate))
-        ) addEventListener("update", this._selfUpdate);
+            (this.canUpdate && this.parent && !hasEventListener("update", this.#selfUpdate))
+        ) addEventListener("update", this.#selfUpdate);
         //Remove it otherwise
-        else if (hasEventListener("update", this._selfUpdate))
+        else if (hasEventListener("update", this.#selfUpdate))
             removeEventListener("update", this._selfUpdate);
 
         //Add the draw function if it can be drawn
         if (
             this.forceDraw ||
-            (this.canDraw && this.parent && !hasEventListener("draw", this._selfDraw))
-        ) addEventListener("draw", this._selfDraw);
+            (this.canDraw && this.parent && !hasEventListener("draw", this.#selfDraw))
+        ) addEventListener("draw", this.#selfDraw);
         //Remove it otherwise
-        else if (hasEventListener("draw", this._selfDraw))
-            removeEventListener("draw", this._selfDraw);
+        else if (hasEventListener("draw", this.#selfDraw))
+            removeEventListener("draw", this.#selfDraw);
     }
 
     //Script management
+    #selfUpdate = null;
+    #selfDraw = null;
     #script = null;
     #scriptPath = "";
     set script(v) {
@@ -94,8 +96,8 @@ export class Node {
     constructor(parent, parameters) {
         //Prevent dis-ambiguation in listeners while making calls
         const self = this;
-        this._selfUpdate = (event) => { self.update.call(self, event) }
-        this._selfDraw = (event) => { self.draw.call(self, event) }
+        this.#selfUpdate = (event) => { self.update.call(self, event) }
+        this.#selfDraw = (event) => { self.draw.call(self, event) }
 
         //Then the initilization stuff
         this.parent = parent;
@@ -104,6 +106,16 @@ export class Node {
     //Replacable functions
     update(args) { if (this.#script) this.#script.update(this, args); }
     draw(args) { if (this.#script) this.#script.draw(this, args); }
+
+    //Serialization of properties
+    fetchProperties() {
+        return { 
+            script: {
+                path: this.#scriptPath,
+                properties: (this.#script instanceof Script) ? this.#script.getProperties() : {},
+            }
+        };
+    }
 
     //Update and draw conditions, not meant to be set in real time.
     canUpdate = true;

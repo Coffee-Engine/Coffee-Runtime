@@ -10,6 +10,8 @@ export class Script {
     update(target, args) {}
     draw(target, args) {}
     dispose(target) {}
+
+    getProperties() { return {}; }
 }
 
 export function loadScript(url) {

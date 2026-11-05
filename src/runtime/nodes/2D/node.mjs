@@ -78,4 +78,17 @@ registerNode("node2D", class extends getNodeClass("node") {
             .scale(this.scale.x, this.scale.y)
             .skew(this.skew.x, this.skew.y);
     }
+
+    //Fetch properties specific to this node
+    fetchProperties() {
+        return { 
+            node2D: {
+                position: this.position,
+                rotation: this.rotation,
+                scale: this.scale,
+            },
+
+            ...super.fetchProperties()
+        };
+    }
 });

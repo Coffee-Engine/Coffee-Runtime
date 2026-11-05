@@ -24,4 +24,15 @@ registerNode("sprite2D", class extends getNodeClass("node2D") {
 
         super.draw(args);
     }
+
+    //Fetch properties specific to this node
+    fetchProperties() {
+        return { 
+            sprite2D: {
+                sprite: this.#spritePath,
+            },
+
+            ...super.fetchProperties()
+        };
+    }
 });

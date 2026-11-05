@@ -6,8 +6,10 @@ const nodeRegistry = {};
 export function isNode(object) { return object instanceof Node; }
 
 export function registerNode(id, nodeClass) {
-    if (typeof id == "string" && isNode(nodeClass.prototype))
+    if (typeof id == "string" && isNode(nodeClass.prototype)) {
         nodeRegistry[id] = nodeClass;
+        nodeClass.prototype.__TYPE__ = id;
+    }
 }
 
 export function unregisterNode(id) { if (nodeRegistry[id]) delete nodeRegistry[id]; }

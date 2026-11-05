@@ -7,4 +7,30 @@ registerNode("scene", class extends getNodeClass("node") {
     forceUpdate = true;
     canDraw = true;
     forceDraw = true;
+
+    saveSceneData() {
+        const grabChildArray = (children) => {
+            const returned = [];
+
+            //Loop through children
+            for (let i = 0; i < children.length; i++) {
+
+                //Find the child and serialize it
+                const child = children[i];
+                returned.push({
+                    type: child.__TYPE__,
+                    children: grabChildArray(child.children),
+                    properties: child.fetchProperties()
+                });
+            }
+
+            return returned;
+        }
+        
+        return grabChildArray([ this ]);
+    }
+
+    loadSceneData() {
+
+    }
 });
