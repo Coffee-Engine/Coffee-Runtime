@@ -1,4 +1,4 @@
-import { getNodeClass, registerNode, serialize } from "../main.mjs";
+import { getNodeClass, registerNode, serialize, spawnNode } from "../main.mjs";
 
 //Register the node, this is just a good helper class for scene stuff :3
 registerNode("scene", class extends getNodeClass("node") {
@@ -52,13 +52,28 @@ registerNode("scene", class extends getNodeClass("node") {
             data.type == this.__TYPE__
         ) {
             this.dispose();
-            console.log(data);
+            this.deserializeProperties(data.properties);
+
+            const spawnChildren = (children, parent) => {
+                for (let i = 0; i < children.length; i++) {
+                    const child = children[i];
+
+                    //Spawn the node and it's children
+                    const node = spawnNode(child.type, parent);
+                    node.parent = parent;
+                    spawnChildren(child.children, node);
+
+                    node.deserializeProperties(child.properties);
+                }
+            }
+
+            spawnChildren(data.children, this);
         }
     }
 
     //We don't delete the scene.
     dispose() {
-        for (let i = 0; i < this.#children; i++) this.#children[i].dispose();
+        while (this.children.length > 0) { this.children[0].dispose(); }
         this.script = "";
     }
 });

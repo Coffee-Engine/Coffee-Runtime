@@ -62,6 +62,24 @@ export const registerSerializationFor = Serialization.registerSerializationFor;
 export const serialize = Serialization.serialize;
 export const deserialize = Serialization.deserialize;
 
+//Property hunting
+export function getProperty(obj, path, placeholder) {
+    if (typeof path != "string") return placeholder;
+
+    //Split the path into an array
+    path = path.split("/");
+    let read = obj;
+
+    //Go down the tree until we hit the final property
+    while (path.length > 0) {
+        read = read[path.splice(0, 1)[0]];
+        if (typeof read == "undefined") return placeholder;
+    }
+    
+    //If we sucessfully reach the bottom return the final property
+    return read;
+}
+
 //Add data for the main two event listeners, doing this out here to stop redeclaration
 //and for easy editability
 const updateData = { delta: 0 };

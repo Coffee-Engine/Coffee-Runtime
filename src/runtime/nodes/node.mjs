@@ -1,6 +1,6 @@
 import {
     addEventListener, hasEventListener, removeEventListener, sendEvent,
-    isNode, Script, loadScript
+    isNode, Script, loadScript, getProperty
 } from "../main.mjs";
 
 export class Node {
@@ -118,6 +118,7 @@ export class Node {
         if (this.#script) this.#script.dispose(this);
     }
 
+
     //Property Management
     serializeProperties() {
         return { 
@@ -126,6 +127,10 @@ export class Node {
                 properties: (this.#script instanceof Script) ? this.#script.getProperties() : {},
             }
         };
+    }
+
+    deserializeProperties(data) {
+        this.script = getProperty(data, "script/path", "");
     }
 
     //Update and draw conditions, not meant to be set in real time.

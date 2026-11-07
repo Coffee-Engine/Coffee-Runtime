@@ -25,7 +25,7 @@ export class EventManager {
     removeEventListener(event, callback) {
         if (this.#events[event] && typeof callback == "function") {
             const callbackPosition = this.#events[event].indexOf(callback);
-            if (callbackPosition > -1) this.#events.event.splice(callbackPosition, 1);
+            if (callbackPosition > -1) this.#events[event].splice(callbackPosition, 1);
         }
     }
 

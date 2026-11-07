@@ -1,4 +1,4 @@
-import { getNodeClass, registerNode } from "../../main.mjs";
+import { getNodeClass, registerNode, getProperty } from "../../main.mjs";
 import { DS } from "../../../renderer/main.mjs"
 
 //Register the node, this is just a good helper class for scene stuff :3
@@ -92,4 +92,6 @@ registerNode("node2D", class extends getNodeClass("node") {
             ...super.serializeProperties()
         };
     }
+
+    deserializeProperties(data) {}
 });
